@@ -64,13 +64,13 @@
         <i data-lucide="bell-ring" class="w-10 h-10 text-emerald-300"></i>
       </div>
       <div>
-        <span class="text-xs font-bold tracking-wider text-emerald-300 px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30">حان الآن موعد الصلاة</span>
+        <span id="alarm-badge-label" class="text-xs font-bold tracking-wider text-emerald-300 px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30">حان الآن موعد الصلاة</span>
         <h2 class="text-3xl font-black text-white mt-4" id="alarm-prayer-title">صلاة العصر</h2>
-        <p class="text-sm text-slate-300 mt-2 leading-relaxed">«حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلَاةِ الْوُسْطَىٰ»<br>سيستمر التنبيه الصوتي ويتوقف تلقائياً بعد 5 دقائق (<span id="alarm-auto-stop-timer" class="font-mono font-bold text-amber-300">05:00</span>).</p>
+        <p class="text-sm text-slate-300 mt-2 leading-relaxed"><span id="alarm-verse-text">«حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلَاةِ الْوُسْطَىٰ»</span><br>سيستمر التنبيه الصوتي ويتوقف تلقائياً بعد 5 دقائق (<span id="alarm-auto-stop-timer" class="font-mono font-bold text-amber-300">05:00</span>).</p>
       </div>
-      <button onclick="stopPrayerAlarm()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-base shadow-lg shadow-emerald-500/40 transition flex items-center justify-center gap-2">
+      <button onclick="stopPrayerAlarm()" id="alarm-stop-btn" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-base shadow-lg shadow-emerald-500/40 transition flex items-center justify-center gap-2">
         <i data-lucide="bell-off" class="w-5 h-5"></i>
-        إيقاف التنبيه الآن وفتح الأذكار ✔
+        <span id="alarm-stop-btn-text">إيقاف التنبيه الآن وفتح الأذكار ✔</span>
       </button>
     </div>
   </div>
@@ -188,6 +188,47 @@
       <div class="flex items-center gap-3 self-end lg:self-center bg-slate-950/80 px-4 py-2.5 rounded-2xl border border-emerald-500/30">
         <span class="text-xs text-slate-400">المتبقي على الأذان:</span>
         <div class="font-mono text-2xl sm:text-3xl font-black text-emerald-400 tracking-wider" id="prayer-countdown-timer">00:00:00</div>
+      </div>
+    </div>
+
+    <!-- Qiyam al-Layl (Night Prayer) Smart Alarm Card -->
+    <div class="glass-panel rounded-3xl p-5 sm:p-6 border border-indigo-500/30 bg-gradient-to-l from-indigo-950/40 via-slate-900/85 to-slate-950/90 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
+      <div class="flex items-start sm:items-center gap-4">
+        <div class="p-3.5 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 shrink-0">
+          <i data-lucide="moon" class="w-7 h-7"></i>
+        </div>
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-base sm:text-lg font-black text-indigo-200">منبه قيام الليل (الثلث الأخير من الليل)</h2>
+            <span id="qiyam-status-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">مُفعّل يومياً</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            يبدأ الثلث الأخير من الليل اليوم عند: <span id="qiyam-last-third-time" class="font-mono font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-lg border border-amber-500/25">--:--</span>
+            • وينتهي بأذان الفجر: <span id="qiyam-fajr-limit" class="font-mono font-bold text-emerald-300">--:--</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-end">
+        <select id="qiyam-offset-select" onchange="updateQiyamSettings()" class="px-3 py-2.5 rounded-xl bg-slate-950/90 border border-indigo-500/30 text-xs font-bold text-indigo-200 focus:outline-none focus:border-indigo-400">
+          <option value="last_third">مع بداية الثلث الأخير تلقائياً</option>
+          <option value="60">قبل الفجر بـ 60 دقيقة</option>
+          <option value="45">قبل الفجر بـ 45 دقيقة</option>
+          <option value="30">قبل الفجر بـ 30 دقيقة</option>
+          <option value="custom">وقت مخصص يدوي</option>
+        </select>
+
+        <input type="time" id="qiyam-custom-time" onchange="updateQiyamSettings()" value="05:30" class="hidden px-3 py-2 rounded-xl bg-slate-950/90 border border-indigo-500/30 text-xs font-mono font-bold text-white focus:outline-none focus:border-indigo-400">
+
+        <div class="px-3 py-2 rounded-xl bg-indigo-500/15 border border-indigo-400/30 text-xs font-mono font-black text-indigo-200 flex items-center gap-1.5">
+          <i data-lucide="alarm-clock" class="w-4 h-4 text-indigo-300"></i>
+          <span>المنبه: <span id="qiyam-active-alarm-time">--:--</span></span>
+        </div>
+
+        <button id="qiyam-toggle-btn" onclick="toggleQiyamAlarm()" class="px-4 py-2.5 rounded-xl text-xs font-black bg-indigo-500 hover:bg-indigo-400 text-slate-950 shadow-lg shadow-indigo-500/25 transition flex items-center gap-1.5">
+          <i data-lucide="bell-ring" class="w-4 h-4"></i>
+          <span id="qiyam-toggle-text">إيقاف المنبه</span>
+        </button>
       </div>
     </div>
 
@@ -384,7 +425,15 @@
     let alarmAutoStopTimeout = null;
     let alarmCountdownInterval = null;
     let isAlarmActive = false;
+    let currentAlarmCategory = 'prayer'; // 'prayer' or 'qiyam'
     let triggeredPrayers = JSON.parse(localStorage.getItem('itmo_triggered_prayers') || '{}');
+
+    // إعدادات منبه قيام الليل المحفوظة
+    let qiyamSettings = JSON.parse(localStorage.getItem('itmo_qiyam_settings') || JSON.stringify({
+      enabled: true,
+      mode: 'last_third',
+      customTime: '05:30'
+    }));
 
     function getAudioContext() {
       if (!audioCtx) {
@@ -423,14 +472,30 @@
       playTone(1046.50, 'sine', 1.5, 1200); // C6
     }
 
-    function triggerPrayerAlarm(prayerName, prayerKey) {
+    function triggerPrayerAlarm(prayerName, prayerKey, category = 'prayer') {
       if (isAlarmActive) return;
       isAlarmActive = true;
+      currentAlarmCategory = category;
 
       const modal = document.getElementById('prayer-alarm-modal');
+      const badgeEl = document.getElementById('alarm-badge-label');
       const titleEl = document.getElementById('alarm-prayer-title');
+      const verseEl = document.getElementById('alarm-verse-text');
+      const stopBtnTextEl = document.getElementById('alarm-stop-btn-text');
       const timerEl = document.getElementById('alarm-auto-stop-timer');
-      if (titleEl) titleEl.textContent = `صلاة ${prayerName}`;
+
+      if (category === 'qiyam') {
+        if (badgeEl) badgeEl.textContent = '🌙 نداء قيام الليل والتهجد';
+        if (titleEl) titleEl.textContent = prayerName;
+        if (verseEl) verseEl.textContent = '«تَتَجَافَىٰ جُنُوبُهُمْ عَنِ الْمَضَاجِعِ يَدْعُونَ رَبَّهُمْ خَوْفًا وَطَمَعًا»';
+        if (stopBtnTextEl) stopBtnTextEl.textContent = 'استيقظت بحمد الله (إيقاف المنبه) 🤲';
+      } else {
+        if (badgeEl) badgeEl.textContent = 'حان الآن موعد الصلاة';
+        if (titleEl) titleEl.textContent = `صلاة ${prayerName}`;
+        if (verseEl) verseEl.textContent = '«حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلَاةِ الْوُسْطَىٰ»';
+        if (stopBtnTextEl) stopBtnTextEl.textContent = 'إيقاف التنبيه الآن وفتح الأذكار ✔';
+      }
+
       if (timerEl) timerEl.textContent = '05:00';
       if (modal) {
         modal.classList.remove('hidden');
@@ -483,6 +548,8 @@
       }
       if (isAutoStopped) {
         showToast('تم إيقاف المنبه تلقائياً بعد مرور 5 دقائق ⏰');
+      } else if (currentAlarmCategory === 'qiyam') {
+        showToast('تقبل الله قيامك ودعاءك في جوف الليل 🌙🤲');
       } else {
         showToast('تم إيقاف التنبيه.. تقبل الله طاعتكم 🤲');
         openPostPrayerModalForCurrentUpcoming();
@@ -491,7 +558,102 @@
 
     function testAlarmSound() {
       getAudioContext();
-      triggerPrayerAlarm('التجربة (اختبار الصوت)', 'test_' + Date.now());
+      triggerPrayerAlarm('التجربة (اختبار الصوت)', 'test_' + Date.now(), 'prayer');
+    }
+
+    // حساب بداية الثلث الأخير من الليل ووقت منبه قيام الليل
+    function calculateQiyamTimes(todayPrayer, nextDayPrayer) {
+      const parseMins = (tStr) => {
+        const [h, m] = tStr.split(':').map(Number);
+        return h * 60 + m;
+      };
+      const formatMins = (totalMins) => {
+        let m = Math.round(totalMins) % (24 * 60);
+        if (m < 0) m += 24 * 60;
+        const hh = Math.floor(m / 60).toString().padStart(2, '0');
+        const mm = (m % 60).toString().padStart(2, '0');
+        return `${hh}:${mm}`;
+      };
+
+      const maghribMins = parseMins(todayPrayer.maghrib);
+      const fajrMins = parseMins(nextDayPrayer ? nextDayPrayer.fajr : todayPrayer.fajr);
+      const nightDuration = (24 * 60 - maghribMins) + fajrMins;
+      const lastThirdStartMins = (maghribMins + (2 / 3) * nightDuration) % (24 * 60);
+
+      let targetAlarmMins = lastThirdStartMins;
+      if (qiyamSettings.mode === '60') targetAlarmMins = fajrMins - 60;
+      else if (qiyamSettings.mode === '45') targetAlarmMins = fajrMins - 45;
+      else if (qiyamSettings.mode === '30') targetAlarmMins = fajrMins - 30;
+      else if (qiyamSettings.mode === 'custom' && qiyamSettings.customTime) {
+        targetAlarmMins = parseMins(qiyamSettings.customTime);
+      }
+
+      return {
+        lastThirdStr: formatMins(lastThirdStartMins),
+        alarmTimeStr: formatMins(targetAlarmMins),
+        fajrStr: nextDayPrayer ? nextDayPrayer.fajr : todayPrayer.fajr
+      };
+    }
+
+    function renderQiyamCard() {
+      const selectEl = document.getElementById('qiyam-offset-select');
+      const customInputEl = document.getElementById('qiyam-custom-time');
+      const lastThirdEl = document.getElementById('qiyam-last-third-time');
+      const fajrLimitEl = document.getElementById('qiyam-fajr-limit');
+      const activeTimeEl = document.getElementById('qiyam-active-alarm-time');
+      const statusBadgeEl = document.getElementById('qiyam-status-badge');
+      const toggleBtnEl = document.getElementById('qiyam-toggle-btn');
+      const toggleTextEl = document.getElementById('qiyam-toggle-text');
+
+      if (!selectEl) return;
+
+      selectEl.value = qiyamSettings.mode;
+      if (customInputEl) {
+        customInputEl.value = qiyamSettings.customTime || '05:30';
+        if (qiyamSettings.mode === 'custom') customInputEl.classList.remove('hidden');
+        else customInputEl.classList.add('hidden');
+      }
+
+      const dayPrayer = getSelectedDayPrayer();
+      const nextDate = new Date(selectedDateObj.getFullYear(), selectedDateObj.getMonth(), selectedDateObj.getDate() + 1);
+      const nextPrayer = prayersDatabase.find(p => p.day === nextDate.getDate() && p.month === nextDate.getMonth()) || dayPrayer;
+      const qTimes = calculateQiyamTimes(dayPrayer, nextPrayer);
+
+      if (lastThirdEl) lastThirdEl.textContent = qTimes.lastThirdStr;
+      if (fajrLimitEl) fajrLimitEl.textContent = qTimes.fajrStr;
+      if (activeTimeEl) activeTimeEl.textContent = qiyamSettings.enabled ? qTimes.alarmTimeStr : 'متوقف';
+
+      if (statusBadgeEl && toggleBtnEl && toggleTextEl) {
+        if (qiyamSettings.enabled) {
+          statusBadgeEl.textContent = 'مُفعّل يومياً ✔';
+          statusBadgeEl.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30';
+          toggleBtnEl.className = 'px-4 py-2.5 rounded-xl text-xs font-black bg-indigo-500 hover:bg-indigo-400 text-slate-950 shadow-lg shadow-indigo-500/25 transition flex items-center gap-1.5';
+          toggleTextEl.textContent = 'إيقاف المنبه';
+        } else {
+          statusBadgeEl.textContent = 'غير مُفعّل';
+          statusBadgeEl.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-white/10';
+          toggleBtnEl.className = 'px-4 py-2.5 rounded-xl text-xs font-black bg-slate-800 hover:bg-indigo-600 text-white border border-white/10 transition flex items-center gap-1.5';
+          toggleTextEl.textContent = 'تفعيل المنبه';
+        }
+      }
+    }
+
+    function updateQiyamSettings() {
+      const selectEl = document.getElementById('qiyam-offset-select');
+      const customInputEl = document.getElementById('qiyam-custom-time');
+      if (selectEl) qiyamSettings.mode = selectEl.value;
+      if (customInputEl) qiyamSettings.customTime = customInputEl.value;
+      localStorage.setItem('itmo_qiyam_settings', JSON.stringify(qiyamSettings));
+      renderQiyamCard();
+      showToast('تم حفظ توقيت منبه قيام الليل 🌙');
+    }
+
+    function toggleQiyamAlarm() {
+      getAudioContext();
+      qiyamSettings.enabled = !qiyamSettings.enabled;
+      localStorage.setItem('itmo_qiyam_settings', JSON.stringify(qiyamSettings));
+      renderQiyamCard();
+      showToast(qiyamSettings.enabled ? 'تم تفعيل منبه قيام الليل يومياً 🌙' : 'تم إيقاف منبه قيام الليل');
     }
 
     function getWeekParity(dateObj) {
@@ -673,6 +835,7 @@
     window.onload = function() {
       renderMonthlyCalendar();
       renderDailyPrayerCards();
+      renderQiyamCard();
       renderSchedule();
       updateLiveSystemClock();
       setInterval(updateLiveSystemClock, 1000);
@@ -739,6 +902,15 @@
       currentYear = selectedDateObj.getFullYear();
       renderMonthlyCalendar();
       renderDailyPrayerCards();
+      renderQiyamCard();
+      renderSchedule();
+    }
+
+    function selectDate(year, month, day) {
+      selectedDateObj = new Date(year, month, day);
+      renderMonthlyCalendar();
+      renderDailyPrayerCards();
+      renderQiyamCard();
       renderSchedule();
     }
 
@@ -1030,9 +1202,18 @@
       obligatoryPrayers.forEach(pr => {
         const fullKey = `${todayDateKey}_${pr.key}_${pr.time}`;
         if (currentTimeStr === pr.time && !triggeredPrayers[fullKey] && !isAlarmActive) {
-          triggerPrayerAlarm(pr.name, fullKey);
+          triggerPrayerAlarm(pr.name, fullKey, 'prayer');
         }
       });
+
+      // التحقق من موعد منبه قيام الليل اليومي
+      if (qiyamSettings.enabled) {
+        const qTimes = calculateQiyamTimes(todayPrayerData, todayPrayerData);
+        const qiyamKey = `${todayDateKey}_qiyam_${qTimes.alarmTimeStr}`;
+        if (currentTimeStr === qTimes.alarmTimeStr && !triggeredPrayers[qiyamKey] && !isAlarmActive) {
+          triggerPrayerAlarm('قيام الليل (الثلث الأخير)', qiyamKey, 'qiyam');
+        }
+      }
 
       let nextPrayer = obligatoryPrayers[0];
       let diffMinutes = timeToMinutes(nextPrayer.time) - nowMinutes;
