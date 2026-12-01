@@ -3,79 +3,89 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>نظام التشغيل الدراسي والذهني - معسكر ITMO 2026</title>
+  <title>مواقيت الصلاة والجدول الدراسي - سانت بطرسبرغ 2026</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     body {
       font-family: 'Cairo', sans-serif;
-      background-color: #080c14;
-      color: #f1f5f9;
+      background: radial-gradient(circle at top right, #0f172a, #060911 65%, #091318 100%);
+      color: #f8fafc;
     }
     .font-mono {
       font-family: 'JetBrains Mono', monospace;
     }
-    .glass-card {
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(16px);
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
+    }
+    .prayer-pill {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.9));
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      transition: all 0.25s ease;
+    }
+    .prayer-pill:hover {
+      border-color: rgba(16, 185, 129, 0.4);
+      transform: translateY(-2px);
     }
     .custom-scroll::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
     .custom-scroll::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.5);
+      background: rgba(15, 23, 42, 0.4);
     }
     .custom-scroll::-webkit-scrollbar-thumb {
-      background: rgba(100, 116, 139, 0.4);
+      background: rgba(16, 185, 129, 0.35);
       border-radius: 9999px;
     }
   </style>
 </head>
-<body class="min-h-screen p-3 sm:p-6 custom-scroll">
+<body class="min-h-screen p-3 sm:p-6 lg:p-8 custom-scroll selection:bg-emerald-500/30 selection:text-emerald-200">
 
+  <!-- Toast Notification -->
   <div id="toast-box" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 transform -translate-y-20 opacity-0 pointer-events-none">
-    <div id="toast-content" class="px-5 py-3 rounded-xl bg-slate-900/95 border border-indigo-500/40 text-white text-sm shadow-2xl flex items-center gap-3">
-      <i data-lucide="info" class="w-5 h-5 text-indigo-400"></i>
+    <div id="toast-content" class="px-5 py-3 rounded-2xl bg-slate-900/95 border border-emerald-500/40 text-white text-sm shadow-2xl flex items-center gap-3">
+      <i data-lucide="bell" class="w-4 h-4 text-emerald-400"></i>
       <span id="toast-message">رسالة التنبيه</span>
     </div>
   </div>
 
-  <!-- Prayer Alarm Active Modal (لا يتوقف حتى تضغط إيقاف) -->
-  <div id="prayer-alarm-modal" class="fixed inset-0 bg-black/90 backdrop-blur-xl z-[100] hidden items-center justify-center p-4 animate-pulse">
-    <div class="glass-card max-w-md w-full p-6 sm:p-8 rounded-3xl border-2 border-emerald-500 bg-slate-950 shadow-2xl shadow-emerald-500/30 text-center space-y-6">
+  <!-- Continuous Prayer Alarm Modal (لا يتوقف حتى تضغط إيقاف) -->
+  <div id="prayer-alarm-modal" class="fixed inset-0 bg-black/90 backdrop-blur-xl z-[100] hidden items-center justify-center p-4">
+    <div class="glass-panel max-w-md w-full p-7 sm:p-8 rounded-3xl border-2 border-emerald-500 bg-slate-950 shadow-2xl shadow-emerald-500/30 text-center space-y-6">
       <div class="w-20 h-20 mx-auto rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center animate-bounce">
         <i data-lucide="bell-ring" class="w-10 h-10 text-emerald-300"></i>
       </div>
       <div>
-        <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400 px-3 py-1 rounded-full bg-emerald-500/20">حان الآن موعد الصلاة</span>
-        <h2 class="text-3xl font-black text-white mt-3" id="alarm-prayer-title">صلاة العصر</h2>
-        <p class="text-sm text-slate-300 mt-2">«حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلَاةِ الْوُسْطَىٰ»<br>التنبيه مستمر ولن يتوقف حتى تقوم بإيقافه بنفسك.</p>
+        <span class="text-xs font-bold tracking-wider text-emerald-300 px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30">حان الآن موعد الصلاة</span>
+        <h2 class="text-3xl font-black text-white mt-4" id="alarm-prayer-title">صلاة العصر</h2>
+        <p class="text-sm text-slate-300 mt-2 leading-relaxed">«حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلَاةِ الْوُسْطَىٰ»<br>سيستمر التنبيه الصوتي ويتوقف تلقائياً بعد 5 دقائق (<span id="alarm-auto-stop-timer" class="font-mono font-bold text-amber-300">05:00</span>).</p>
       </div>
-      <div class="space-y-3">
-        <button onclick="stopPrayerAlarm()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 font-black text-base shadow-lg shadow-emerald-500/40 transition flex items-center justify-center gap-2">
-          <i data-lucide="bell-off" class="w-5 h-5"></i>
-          إيقاف التنبيه الآن وفتح الأذكار ✔
-        </button>
-      </div>
+      <button onclick="stopPrayerAlarm()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-base shadow-lg shadow-emerald-500/40 transition flex items-center justify-center gap-2">
+        <i data-lucide="bell-off" class="w-5 h-5"></i>
+        إيقاف التنبيه الآن وفتح الأذكار ✔
+      </button>
     </div>
   </div>
 
-  <!-- Post-Prayer Modal -->
+  <!-- Post-Prayer Athkar Modal -->
   <div id="post-prayer-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[95] hidden items-center justify-center p-4">
-    <div class="glass-card max-w-2xl w-full max-h-[90vh] overflow-y-auto custom-scroll p-6 rounded-3xl border border-emerald-500/40 bg-slate-950 shadow-2xl space-y-5 text-right">
+    <div class="glass-panel max-w-2xl w-full max-h-[90vh] overflow-y-auto custom-scroll p-6 rounded-3xl border border-emerald-500/40 bg-slate-950 shadow-2xl space-y-5 text-right">
       <div class="flex items-center justify-between border-b border-white/10 pb-4">
         <div class="flex items-center gap-3">
           <div class="p-2.5 rounded-2xl bg-emerald-500/20 text-emerald-400">
             <i data-lucide="sparkles" class="w-6 h-6"></i>
           </div>
           <div>
-            <h3 class="font-bold text-lg text-white" id="post-prayer-modal-title">أذكار دبر الصلاة المكتوبة</h3>
-            <p class="text-xs text-emerald-400">من السنة النبوية الصحيحة مع مسابح تفاعلية</p>
+            <h3 class="font-bold text-lg text-white">أذكار دبر الصلاة المكتوبة</h3>
+            <p class="text-xs text-emerald-400">من السنة النبوية الصحيحة مع عداد تفاعلي</p>
           </div>
         </div>
         <button onclick="closePostPrayerModal()" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white transition">
@@ -84,11 +94,11 @@
       </div>
 
       <div class="flex gap-1.5 overflow-x-auto pb-2 custom-scroll border-b border-white/10 text-xs">
-        <button id="tab-fajr" onclick="switchPostPrayerTab('fajr')" class="px-3 py-1.5 rounded-xl font-bold transition shrink-0 bg-emerald-600 text-white">الفجر (مخصوص)</button>
-        <button id="tab-dhuhr" onclick="switchPostPrayerTab('dhuhr')" class="px-3 py-1.5 rounded-xl font-bold transition shrink-0 bg-slate-800 text-slate-300 hover:text-white">الظهر</button>
-        <button id="tab-asr" onclick="switchPostPrayerTab('asr')" class="px-3 py-1.5 rounded-xl font-bold transition shrink-0 bg-slate-800 text-slate-300 hover:text-white">العصر</button>
-        <button id="tab-maghrib" onclick="switchPostPrayerTab('maghrib')" class="px-3 py-1.5 rounded-xl font-bold transition shrink-0 bg-slate-800 text-slate-300 hover:text-white">المغرب (مخصوص)</button>
-        <button id="tab-isha" onclick="switchPostPrayerTab('isha')" class="px-3 py-1.5 rounded-xl font-bold transition shrink-0 bg-slate-800 text-slate-300 hover:text-white">العشاء</button>
+        <button id="tab-fajr" onclick="switchPostPrayerTab('fajr')" class="px-3.5 py-1.5 rounded-xl font-bold transition shrink-0 bg-emerald-600 text-white">الفجر (مخصوص)</button>
+        <button id="tab-dhuhr" onclick="switchPostPrayerTab('dhuhr')" class="px-3.5 py-1.5 rounded-xl font-bold transition shrink-0 bg-slate-800 text-slate-300 hover:text-white">الظهر</button>
+        <button id="tab-asr" onclick="switchPostPrayerTab('asr')" class="px-3.5 py-1.5 rounded-xl font-bold transition shrink-0 bg-slate-800 text-slate-300 hover:text-white">العصر</button>
+        <button id="tab-maghrib" onclick="switchPostPrayerTab('maghrib')" class="px-3.5 py-1.5 rounded-xl font-bold transition shrink-0 bg-slate-800 text-slate-300 hover:text-white">المغرب (مخصوص)</button>
+        <button id="tab-isha" onclick="switchPostPrayerTab('isha')" class="px-3.5 py-1.5 rounded-xl font-bold transition shrink-0 bg-slate-800 text-slate-300 hover:text-white">العشاء</button>
       </div>
 
       <div class="space-y-3.5 text-xs sm:text-sm leading-relaxed text-slate-200" id="post-prayer-content-container"></div>
@@ -99,90 +109,25 @@
     </div>
   </div>
 
-  <!-- Athkar Reader Modal -->
-  <div id="athkar-reader-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[96] hidden items-center justify-center p-4">
-    <div class="glass-card max-w-2xl w-full max-h-[90vh] overflow-y-auto custom-scroll p-6 rounded-3xl border border-sky-500/40 bg-slate-950 shadow-2xl space-y-5 text-right">
-      <div class="flex items-center justify-between border-b border-white/10 pb-4">
-        <div class="flex items-center gap-3">
-          <div class="p-2.5 rounded-2xl bg-sky-500/20 text-sky-400">
-            <i data-lucide="book-open" class="w-6 h-6"></i>
-          </div>
-          <div>
-            <h3 class="font-bold text-lg text-white" id="athkar-modal-title">قارئ الأذكار المأثورة</h3>
-            <p class="text-xs text-sky-400">انقر على زر العدّاد لكل ذكر لتسجيل التسبيحات تكراراً حتى إتمام العدد المطلوب</p>
-          </div>
-        </div>
-        <button onclick="closeAthkarReaderModal()" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <div class="space-y-3" id="athkar-reader-list"></div>
-
-      <div class="flex gap-2.5 pt-2">
-        <button onclick="completeCurrentAthkarFromModal()" class="flex-1 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs transition flex items-center justify-center gap-2">
-          <i data-lucide="check-check" class="w-4 h-4"></i>
-          أتممت قراءة الأذكار بحمد الله (تسجيل كمنجز ✔)
-        </button>
-        <button onclick="closeAthkarReaderModal()" class="px-5 py-3 rounded-2xl bg-slate-800 text-slate-300 font-bold text-xs hover:bg-slate-700 transition">
-          إغلاق
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Nutrition Modal -->
-  <div id="nutrition-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[90] hidden items-center justify-center p-4">
-    <div class="glass-card max-w-3xl w-full max-h-[90vh] overflow-y-auto custom-scroll p-6 rounded-3xl border border-sky-500/30 bg-slate-950 shadow-2xl space-y-5 text-right">
-      <div class="flex items-center justify-between border-b border-white/10 pb-4">
-        <div class="flex items-center gap-3">
-          <div class="p-2.5 rounded-2xl bg-sky-500/20 text-sky-400">
-            <i data-lucide="utensils" class="w-6 h-6"></i>
-          </div>
-          <div>
-            <h3 class="font-bold text-lg text-white">دليل الأكل والتركيز وتغذية الدماغ وبناء العضلات 🧠💪</h3>
-            <p class="text-xs text-sky-300">أطعمة روسيا الاقتصادية • خطة ترطيب 3 لتر • قاعدة 50/10</p>
-          </div>
-        </div>
-        <button onclick="closeNutritionModal()" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <div class="space-y-3 text-xs leading-relaxed text-slate-300">
-        <div class="p-4 rounded-2xl bg-sky-950/20 border border-sky-500/30 space-y-2">
-          <h4 class="font-bold text-sm text-sky-300">لماذا يُمنع شرب 3 لتر ماء على دفعتين؟</h4>
-          <p>الكلى تعالج من 0.8 إلى 1 لتر ماء بالساعة فقط. شرب كميات هائلة دفعة واحدة يطردها الجسم فوراً دون استفادة الخلايا، ويسبب هبوط التركيز والصداع. الارتشاف المتكرر طوال اليوم يحافظ على تدفق دم ممتاز للمخ.</p>
-        </div>
-        <div class="p-4 rounded-2xl bg-slate-900/80 border border-white/5 space-y-2">
-          <h4 class="font-bold text-sm text-emerald-300">أبرز الأطعمة الاقتصادية للطلاب في روسيا (عضلات + مخ):</h4>
-          <ul class="list-disc list-inside space-y-1 text-slate-200">
-            <li><strong>البيض (Яйца):</strong> بروتين متكامل + كولين لدعم الذاكرة والتركيز الطويل.</li>
-            <li><strong>الجبن القريش الروسي (Творог):</strong> كنز الكازين الليلي لاستشفاء العضلات (16-18غ بروتين).</li>
-            <li><strong>الحنطة السوداء (Гречка):</strong> كربوهيدرات معقدة غنية بالمغنيسيوم لطاقة ذهنية مستقرة 4 ساعات.</li>
-            <li><strong>التونة والسردين:</strong> أوميغا-3 لبناء المايلين العصبي وسرعة البديهة.</li>
-            <li><strong>الشوفان والفول السوداني:</strong> طاقة نظيفة وسناكس مريحة للمذاكرة.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Prayer Timings Modal -->
+  <!-- Full Monthly Prayer Timings Table Modal -->
   <div id="prayer-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden items-center justify-center p-3 sm:p-6">
-    <div class="glass-card w-full max-w-4xl max-h-[90vh] rounded-2xl flex flex-col border border-white/10 shadow-2xl overflow-hidden bg-slate-900">
+    <div class="glass-panel w-full max-w-4xl max-h-[90vh] rounded-3xl flex flex-col border border-white/10 shadow-2xl overflow-hidden bg-slate-900">
       <div class="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between bg-slate-950/60">
-        <h3 class="font-bold text-base text-white">مواقيت الصلاة لشهر نوفمبر 2026 (سانت بطرسبرغ)</h3>
-        <button onclick="closePrayerModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="calendar-check" class="w-5 h-5 text-emerald-400"></i>
+          <h3 class="font-bold text-base text-white">جدول مواقيت الصلاة الكامل 2026 (سانت بطرسبرغ)</h3>
+        </div>
+        <button onclick="closePrayerModal()" class="p-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white transition"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="overflow-auto custom-scroll flex-1 p-3 sm:p-5">
         <table class="w-full text-right text-xs font-mono">
           <thead>
             <tr class="border-b border-white/10 text-slate-400 text-[11px]">
-              <th class="p-2.5">اليوم</th>
+              <th class="p-2.5">اليوم / الشهر</th>
               <th class="p-2.5 text-emerald-400">الفجر</th>
-              <th class="p-2.5">الشروق</th>
+              <th class="p-2.5 text-amber-300">الشروق</th>
               <th class="p-2.5 text-sky-400">الظهر</th>
-              <th class="p-2.5 text-amber-400">العصر</th>
+              <th class="p-2.5 text-teal-300">العصر (الأزرق)</th>
               <th class="p-2.5 text-rose-400">المغرب</th>
               <th class="p-2.5 text-indigo-400">العشاء</th>
             </tr>
@@ -194,196 +139,132 @@
   </div>
 
   <div class="max-w-7xl mx-auto space-y-6">
-    <header class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-white/10">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="p-2 rounded-xl bg-indigo-500/20 text-indigo-400"><i data-lucide="cpu" class="w-6 h-6"></i></span>
-          <h1 class="text-2xl sm:text-3xl font-black bg-gradient-to-r from-sky-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">
-            نظام التشغيل الدراسي والذهني
-          </h1>
+    
+    <!-- Top Clean Header -->
+    <header class="glass-panel rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-emerald-500/20">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+          <i data-lucide="moon-star" class="w-6 h-6"></i>
         </div>
-        <p class="text-xs sm:text-sm text-slate-400 mt-1">
-          معسكر الـ 16 ساعة (يوم السبت) + الجدول الرسمي المعتمد لجامعة ITMO مع مسارات القاعات والمباني والخروج المبكر
-        </p>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black bg-gradient-to-r from-emerald-300 via-teal-200 to-sky-300 bg-clip-text text-transparent">
+            مواقيت الصلاة والجدول الأكاديمي 2026
+          </h1>
+          <p class="text-xs text-slate-400 mt-0.5">
+            سانت بطرسبرغ • مواقيت معتمدة بدقة + معسكر الـ 16 ساعة والجدول الرسمي ITMO
+          </p>
+        </div>
       </div>
 
       <div class="flex items-center gap-2.5 flex-wrap w-full md:w-auto">
-        <button onclick="testAlarmSound()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 border border-indigo-500/40 transition flex items-center gap-2">
-          <i data-lucide="volume-2" class="w-4 h-4"></i> تجربة رنين الأذان
+        <button onclick="testAlarmSound()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 border border-amber-500/30 transition flex items-center gap-2">
+          <i data-lucide="volume-2" class="w-4 h-4"></i> تجربة المنبه
         </button>
-        <button onclick="openNutritionModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 border border-amber-500/30 transition flex items-center gap-2">
-          <i data-lucide="utensils" class="w-4 h-4"></i> دليل الأكل والتركيز
+        <button onclick="openPostPrayerModalForCurrentUpcoming()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 border border-emerald-500/30 transition flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4"></i> أذكار دبر الصلاة
         </button>
-        <button onclick="openPostPrayerModalForCurrentUpcoming()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 border border-emerald-500/40 transition flex items-center gap-2">
-          <i data-lucide="sparkles" class="w-4 h-4"></i> أذكار بعد الصلاة 📿
-        </button>
-        <button onclick="openPrayerModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 border border-emerald-500/30 transition flex items-center gap-2">
-          <i data-lucide="compass" class="w-4 h-4"></i> مواقيت الصلاة
+        <button onclick="openPrayerModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 hover:bg-emerald-400 shadow-lg shadow-emerald-500/20 transition flex items-center gap-2">
+          <i data-lucide="table" class="w-4 h-4"></i> جدول الشهر كاملاً
         </button>
       </div>
     </header>
 
-    <!-- Dhikr Banner -->
-    <div class="glass-card rounded-2xl p-4 sm:p-5 border border-indigo-500/30 bg-gradient-to-r from-indigo-950/30 via-slate-900/60 to-purple-950/30 flex flex-col sm:flex-row items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <span class="p-2 rounded-xl bg-indigo-500/20 text-indigo-300"><i data-lucide="heart" class="w-5 h-5 fill-current"></i></span>
-        <div>
-          <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-400">ذكر اللحظة:</span>
-          <div class="text-sm sm:text-base font-bold text-white mt-0.5" id="dynamic-dhikr-text">سُبْحَانَ اللهِ وَبِحَمْدِهِ ، سُبْحَانَ اللهِ الْعَظِيمِ</div>
+    <!-- Live Next Prayer Countdown Hero Card -->
+    <div class="glass-panel rounded-3xl p-5 sm:p-6 border border-emerald-500/30 bg-gradient-to-l from-emerald-950/35 via-slate-900/80 to-slate-950/90 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
+      <div class="flex items-center gap-4">
+        <div class="p-3.5 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 shrink-0">
+          <i data-lucide="clock" class="w-7 h-7"></i>
         </div>
-      </div>
-      <button onclick="cycleDhikrManual()" class="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-indigo-600 text-slate-300 hover:text-white text-xs font-bold border border-white/10 transition flex items-center gap-1.5 shrink-0">
-        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> ذكر جديد
-      </button>
-    </div>
-
-    <!-- Live Prayer Countdown Banner -->
-    <div class="glass-card rounded-2xl p-4 sm:p-5 border border-emerald-500/30 bg-gradient-to-r from-emerald-950/20 via-slate-900/60 to-sky-950/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5">
-        <div class="p-3 rounded-2xl bg-emerald-500/20 text-emerald-400 shrink-0"><i data-lucide="clock" class="w-6 h-6"></i></div>
         <div>
-          <div class="text-xs text-slate-400 font-medium" id="live-detailed-date-display">📅 جاري تحميل بيانات اليوم...</div>
-          <div class="text-lg sm:text-xl font-black text-emerald-300 flex items-center gap-2 mt-1">
-            <span id="next-prayer-name">جاري حساب الصلاة القادمة...</span>
-            <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300" id="next-prayer-exact-time">--:--</span>
+          <div class="text-xs text-slate-400 font-medium" id="live-detailed-date-display">📅 جاري تحميل التاريخ والوقت...</div>
+          <div class="flex items-center gap-2.5 flex-wrap mt-1">
+            <span class="text-xs text-slate-300">الصلاة القادمة:</span>
+            <span class="text-xl sm:text-2xl font-black text-emerald-300" id="next-prayer-name">صلاة العصر</span>
+            <span class="text-sm font-mono font-bold px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" id="next-prayer-exact-time">--:--</span>
           </div>
         </div>
       </div>
-      <div class="flex items-center gap-3 self-end sm:self-center">
-        <span class="text-xs text-slate-400">الوقت المتبقي:</span>
-        <div class="font-mono text-xl sm:text-2xl font-black text-emerald-400 bg-slate-950/80 px-4 py-2 rounded-xl border border-emerald-500/40 tracking-wider shadow-inner" id="prayer-countdown-timer">00:00:00</div>
+
+      <div class="flex items-center gap-3 self-end lg:self-center bg-slate-950/80 px-4 py-2.5 rounded-2xl border border-emerald-500/30">
+        <span class="text-xs text-slate-400">المتبقي على الأذان:</span>
+        <div class="font-mono text-2xl sm:text-3xl font-black text-emerald-400 tracking-wider" id="prayer-countdown-timer">00:00:00</div>
       </div>
     </div>
 
-    <!-- Main Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Selected Day 6 Prayer Cards (Including Shuruq clearly!) -->
+    <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sun-moon" class="w-5 h-5 text-emerald-400"></i>
+          <h2 class="text-base font-bold text-white">مواقيت الصلاة وبداية الشروق لليوم المحدد</h2>
+        </div>
+        <span id="daily-prayers-date-label" class="text-xs font-mono text-emerald-300 bg-emerald-500/10 px-3 py-1 rounded-xl border border-emerald-500/20">1 ديسمبر 2026</span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" id="daily-prayer-cards-grid">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+
+    <!-- Main 2-Column Layout: Schedule (Left/Main) & Monthly Calendar (Right/Sidebar) -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
       
-      <!-- Main Schedule Column -->
-      <div class="lg:col-span-2 space-y-6">
-        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
-          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-4 border-b border-white/10">
-            <div>
-              <h2 class="text-lg font-bold text-white flex items-center gap-2">
-                <i data-lucide="calendar-days" class="w-5 h-5 text-indigo-400"></i>
-                الجدول الأكاديمي الرسمي المعتمد ومعسكر الـ 16 ساعة
-              </h2>
-              <div class="flex items-center gap-2 mt-1">
-                <span id="selected-date-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-bold">
-                  📅 عرض اليوم المحدد
-                </span>
-              </div>
-            </div>
+      <!-- Main Column: Official Academic Schedule & 16-Hour Camp -->
+      <div class="lg:col-span-2 glass-panel rounded-3xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-4 border-b border-white/10">
+          <div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="graduation-cap" class="w-5 h-5 text-teal-400"></i>
+              الجدول الأكاديمي الرسمي المعتمد ومعسكر الـ 16 ساعة
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">مواقيت الصلاة مُحدّثة تلقائياً حسب اليوم المختار، مع توضيح وقت الفجر وبداية الشروق</p>
           </div>
-
-          <div id="timeline-list" class="space-y-3"></div>
+          <span id="selected-date-badge" class="text-[11px] font-mono px-3 py-1.5 rounded-xl bg-teal-500/15 text-teal-300 border border-teal-500/30 font-bold shrink-0">
+            📅 اليوم المحدد
+          </span>
         </div>
+
+        <div id="timeline-list" class="space-y-3"></div>
       </div>
 
-      <!-- Sidebar Column (Monthly Calendar, Water, Focus, Habits) -->
-      <div class="space-y-6">
-        
-        <!-- Monthly Calendar Widget -->
-        <div class="glass-card rounded-2xl p-5 sm:p-6 border border-indigo-500/30 space-y-4">
-          <div class="flex items-center justify-between pb-3 border-b border-white/10">
-            <div class="flex items-center gap-2">
-              <i data-lucide="calendar" class="w-5 h-5 text-indigo-400"></i>
-              <h3 class="font-bold text-sm text-white" id="monthly-calendar-title">نوفمبر 2026</h3>
-            </div>
-            <div class="flex gap-1">
-              <button onclick="changeMonth(-1)" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
-              <button onclick="changeMonth(1)" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
-            </div>
+      <!-- Sidebar Column: Interactive Monthly Calendar Only -->
+      <div class="glass-panel rounded-3xl p-5 sm:p-6 border border-emerald-500/25 space-y-4 sticky top-6">
+        <div class="flex items-center justify-between pb-3 border-b border-white/10">
+          <div class="flex items-center gap-2">
+            <i data-lucide="calendar" class="w-5 h-5 text-emerald-400"></i>
+            <h3 class="font-bold text-base text-white" id="monthly-calendar-title">ديسمبر 2026</h3>
           </div>
-          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 pb-1">
-            <span>ن</span><span>ث</span><span>ر</span><span>خ</span><span>ج</span><span>س</span><span>ح</span>
-          </div>
-          <div class="grid grid-cols-7 gap-1.5 text-xs" id="monthly-calendar-grid"></div>
-        </div>
-
-        <!-- Water Tracker -->
-        <div class="glass-card rounded-2xl p-5 sm:p-6 border border-sky-500/30 bg-gradient-to-b from-sky-950/20 via-slate-900/80 to-slate-950 space-y-4">
-          <div class="flex items-center justify-between pb-2 border-b border-white/10">
-            <h3 class="font-bold text-sm text-sky-300 flex items-center gap-2">
-              <i data-lucide="droplet" class="w-4 h-4 text-sky-400 fill-current"></i> ترطيب الدماغ والجسم (هدف 3 لتر)
-            </h3>
-            <button onclick="resetWaterIntake()" class="text-[11px] text-slate-400 hover:text-rose-400">تصفير اليوم</button>
-          </div>
-          <div class="space-y-2">
-            <div class="flex items-center justify-between text-xs font-mono">
-              <span class="text-slate-300"><strong id="water-current-amount" class="text-xl font-black text-sky-400">0</strong> / 3000 مل</span>
-              <span id="water-percentage-badge" class="px-2 py-0.5 rounded-lg bg-sky-500/20 text-sky-300 font-bold border border-sky-500/30">0%</span>
-            </div>
-            <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-white/10 p-0.5">
-              <div id="water-progress-bar" class="h-full bg-gradient-to-r from-sky-500 via-indigo-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%;"></div>
-            </div>
-            <p id="water-status-tip" class="text-[11px] text-slate-400">ابدأ بكوبين كبيرين (500 مل) لتنشيط الذهن</p>
-          </div>
-          <div class="grid grid-cols-3 gap-2 pt-1">
-            <button onclick="addWater(250)" class="py-2 px-1 rounded-xl bg-slate-800/90 hover:bg-sky-600 text-sky-200 text-xs font-bold border border-sky-500/30 transition flex flex-col items-center"><span>+250 مل</span><span class="text-[9px] text-slate-400">كوب</span></button>
-            <button onclick="addWater(500)" class="py-2 px-1 rounded-xl bg-slate-800/90 hover:bg-sky-600 text-sky-200 text-xs font-bold border border-sky-500/30 transition flex flex-col items-center"><span>+500 مل</span><span class="text-[9px] text-slate-400">نصف زجاجة</span></button>
-            <button onclick="addWater(1000)" class="py-2 px-1 rounded-xl bg-sky-500 text-slate-950 hover:bg-sky-400 text-xs font-black transition flex flex-col items-center"><span>+1000 مل</span><span class="text-[9px] text-slate-900 font-bold">1 لتر</span></button>
-          </div>
-        </div>
-
-        <!-- Focus Timer -->
-        <div class="glass-card rounded-2xl p-5 sm:p-6 border border-amber-500/20 bg-gradient-to-b from-amber-950/10 to-slate-900/80">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="font-bold text-sm text-amber-300 flex items-center gap-2">
-              <i data-lucide="timer" class="w-4 h-4 text-amber-400"></i> مؤقت التركيز الذهني (Deep Work)
-            </h3>
-            <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-300" id="timer-state-label">جاهز</span>
-          </div>
-          <div class="text-center py-3">
-            <div class="font-mono text-5xl font-black text-amber-400 tracking-wider" id="focus-timer-display">50:00</div>
-          </div>
-          <div class="space-y-2 mb-3">
-            <div class="flex gap-1.5 justify-center flex-wrap">
-              <button onclick="setCustomTimerDuration(25)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-600 text-slate-300 hover:text-white text-[11px] font-mono">25 د</button>
-              <button onclick="setCustomTimerDuration(30)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-600 text-slate-300 hover:text-white text-[11px] font-mono">30 د</button>
-              <button onclick="setCustomTimerDuration(50)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-600 text-slate-300 hover:text-white text-[11px] font-mono">50 د</button>
-              <button onclick="setCustomTimerDuration(120)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-600 text-slate-300 hover:text-white text-[11px] font-mono">120 د</button>
-            </div>
-            <div class="flex gap-1.5 items-center">
-              <input type="number" id="custom-minutes-input" min="1" max="300" placeholder="أدخل الدقائق..." class="flex-1 px-3 py-1.5 rounded-xl bg-slate-950 border border-white/10 text-xs text-white placeholder-slate-500 font-mono text-center">
-              <button onclick="applyCustomMinutes()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 text-xs font-bold transition">تعيين</button>
-            </div>
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <button onclick="startFocusTimer()" class="py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 hover:bg-amber-400">بدء</button>
-            <button onclick="pauseFocusTimer()" class="py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700">إيقاف</button>
-            <button onclick="resetFocusTimer()" class="py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700">إعادة</button>
-          </div>
-        </div>
-
-        <!-- Habits Dashboard -->
-        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
-          <div class="flex items-center justify-between pb-3 border-b border-white/10">
-            <h3 class="font-bold text-sm text-white flex items-center gap-2">
-              <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i> مراسي اليوم والعادات (Habits)
-            </h3>
-            <button onclick="resetTodayHabits()" class="text-[11px] text-slate-400 hover:text-rose-400">تصفير اليوم</button>
-          </div>
-          <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-white/10 space-y-2.5">
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-slate-400" id="habit-status-badge">بداية الهمّة</span>
-              <div class="font-mono"><span id="habit-counts-label" class="text-[11px] text-slate-400">0 من 9</span> <span id="habit-percentage-text" class="font-black text-emerald-400 text-sm">0%</span></div>
-            </div>
-            <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-white/5">
-              <div id="habit-progress-bar" class="h-full bg-gradient-to-r from-sky-500 via-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
-            </div>
-          </div>
-          
-          <div class="flex gap-2">
-            <input type="text" id="new-habit-input" placeholder="أضف عادة جديدة (مثل: فرش الأسنان)..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs text-white placeholder-slate-500">
-            <button onclick="addNewCustomHabit()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition flex items-center gap-1">
-              <i data-lucide="plus" class="w-4 h-4"></i> إضافة
+          <div class="flex gap-1.5">
+            <button onclick="changeMonth(-1)" title="الشهر السابق" class="p-2 rounded-xl bg-slate-800 hover:bg-emerald-600 text-slate-300 hover:text-white transition">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+            <button onclick="jumpToToday()" title="العودة لليوم" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-600 text-[11px] font-bold text-slate-200 hover:text-white transition">
+              اليوم
+            </button>
+            <button onclick="changeMonth(1)" title="الشهر التالي" class="p-2 rounded-xl bg-slate-800 hover:bg-emerald-600 text-slate-300 hover:text-white transition">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
             </button>
           </div>
-
-          <div class="space-y-2 text-xs" id="habits-list-container"></div>
         </div>
 
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 pb-1">
+          <span>ن</span><span>ث</span><span>ر</span><span>خ</span><span>ج</span><span>س</span><span>ح</span>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1.5 text-xs" id="monthly-calendar-grid"></div>
+
+        <div class="pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-purple-500/60 inline-block"></span>
+            <span>أسبوع زوجي (Четная)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-teal-500/60 inline-block"></span>
+            <span>أسبوع فردي (Нечетная)</span>
+          </div>
+        </div>
       </div>
+
     </div>
   </div>
 
@@ -452,27 +333,56 @@
       { day: 27, month: 10, fajr: "07:25", shuruq: "09:25", dhuhr: "13:20", asr: "14:28", maghrib: "16:11", isha: "18:08" },
       { day: 28, month: 10, fajr: "07:27", shuruq: "09:27", dhuhr: "13:20", asr: "14:28", maghrib: "16:09", isha: "18:06" },
       { day: 29, month: 10, fajr: "07:29", shuruq: "09:29", dhuhr: "13:20", asr: "14:27", maghrib: "16:08", isha: "18:05" },
-      { day: 30, month: 10, fajr: "07:31", shuruq: "09:31", dhuhr: "13:20", asr: "14:27", maghrib: "16:06", isha: "18:03" }
+      { day: 30, month: 10, fajr: "07:31", shuruq: "09:31", dhuhr: "13:20", asr: "14:27", maghrib: "16:06", isha: "18:03" },
+
+      // مواقيت شهر ديسمبر 2026 (شهر 12 -> month index 11): كل الصلوات من الجدول الأبيض + صلاة العصر من الجدول الأزرق
+      { day: 1, month: 11, fajr: "07:33", shuruq: "09:33", dhuhr: "13:20", asr: "14:26", maghrib: "16:05", isha: "18:02" },
+      { day: 2, month: 11, fajr: "07:35", shuruq: "09:35", dhuhr: "13:20", asr: "14:25", maghrib: "16:04", isha: "18:01" },
+      { day: 3, month: 11, fajr: "07:37", shuruq: "09:37", dhuhr: "13:20", asr: "14:23", maghrib: "16:03", isha: "18:00" },
+      { day: 4, month: 11, fajr: "07:39", shuruq: "09:39", dhuhr: "13:20", asr: "14:22", maghrib: "16:01", isha: "17:59" },
+      { day: 5, month: 11, fajr: "07:41", shuruq: "09:41", dhuhr: "13:20", asr: "14:21", maghrib: "16:00", isha: "17:58" },
+      { day: 6, month: 11, fajr: "07:43", shuruq: "09:42", dhuhr: "13:20", asr: "14:21", maghrib: "15:59", isha: "17:57" },
+      { day: 7, month: 11, fajr: "07:45", shuruq: "09:44", dhuhr: "13:20", asr: "14:21", maghrib: "15:58", isha: "17:56" },
+      { day: 8, month: 11, fajr: "07:46", shuruq: "09:46", dhuhr: "13:20", asr: "14:21", maghrib: "15:58", isha: "17:56" },
+      { day: 9, month: 11, fajr: "07:48", shuruq: "09:47", dhuhr: "13:20", asr: "14:21", maghrib: "15:57", isha: "17:55" },
+      { day: 10, month: 11, fajr: "07:49", shuruq: "09:49", dhuhr: "13:20", asr: "14:20", maghrib: "15:56", isha: "17:54" },
+      { day: 11, month: 11, fajr: "07:51", shuruq: "09:50", dhuhr: "13:20", asr: "14:21", maghrib: "15:56", isha: "17:54" },
+      { day: 12, month: 11, fajr: "07:52", shuruq: "09:52", dhuhr: "13:20", asr: "14:22", maghrib: "15:55", isha: "17:55" },
+      { day: 13, month: 11, fajr: "07:53", shuruq: "09:53", dhuhr: "13:20", asr: "14:22", maghrib: "15:55", isha: "17:53" },
+      { day: 14, month: 11, fajr: "07:55", shuruq: "09:54", dhuhr: "13:20", asr: "14:23", maghrib: "15:55", isha: "17:52" },
+      { day: 15, month: 11, fajr: "07:56", shuruq: "09:55", dhuhr: "13:20", asr: "14:25", maghrib: "15:55", isha: "17:52" },
+      { day: 16, month: 11, fajr: "07:57", shuruq: "09:56", dhuhr: "13:20", asr: "14:26", maghrib: "15:54", isha: "17:52" },
+      { day: 17, month: 11, fajr: "07:58", shuruq: "09:57", dhuhr: "13:20", asr: "14:26", maghrib: "15:54", isha: "17:52" },
+      { day: 18, month: 11, fajr: "07:59", shuruq: "09:58", dhuhr: "13:20", asr: "14:26", maghrib: "15:55", isha: "17:52" },
+      { day: 19, month: 11, fajr: "07:59", shuruq: "09:58", dhuhr: "13:20", asr: "14:27", maghrib: "15:55", isha: "17:52" },
+      { day: 20, month: 11, fajr: "08:00", shuruq: "09:59", dhuhr: "13:20", asr: "14:27", maghrib: "15:55", isha: "17:53" },
+      { day: 21, month: 11, fajr: "08:01", shuruq: "10:00", dhuhr: "13:20", asr: "14:28", maghrib: "15:55", isha: "17:54" },
+      { day: 22, month: 11, fajr: "08:01", shuruq: "10:00", dhuhr: "13:20", asr: "14:28", maghrib: "15:55", isha: "17:54" },
+      { day: 23, month: 11, fajr: "08:02", shuruq: "10:01", dhuhr: "13:20", asr: "14:28", maghrib: "15:56", isha: "17:55" },
+      { day: 24, month: 11, fajr: "08:02", shuruq: "10:01", dhuhr: "13:20", asr: "14:29", maghrib: "15:57", isha: "17:55" },
+      { day: 25, month: 11, fajr: "08:03", shuruq: "10:01", dhuhr: "13:20", asr: "14:30", maghrib: "15:58", isha: "17:56" },
+      { day: 26, month: 11, fajr: "08:03", shuruq: "10:01", dhuhr: "13:20", asr: "14:31", maghrib: "15:59", isha: "17:56" },
+      { day: 27, month: 11, fajr: "08:03", shuruq: "10:01", dhuhr: "13:20", asr: "14:31", maghrib: "15:59", isha: "17:56" },
+      { day: 28, month: 11, fajr: "08:03", shuruq: "10:01", dhuhr: "13:20", asr: "14:32", maghrib: "16:00", isha: "17:57" },
+      { day: 29, month: 11, fajr: "08:02", shuruq: "10:01", dhuhr: "13:20", asr: "14:33", maghrib: "16:02", isha: "17:59" },
+      { day: 30, month: 11, fajr: "08:02", shuruq: "10:01", dhuhr: "13:20", asr: "14:34", maghrib: "16:03", isha: "18:00" },
+      { day: 31, month: 11, fajr: "08:02", shuruq: "10:01", dhuhr: "13:20", asr: "14:34", maghrib: "16:04", isha: "18:01" }
     ];
 
-    // Initialize to real current date automatically
     let realNow = new Date();
     let selectedDateObj = new Date(realNow.getFullYear(), realNow.getMonth(), realNow.getDate());
     if (selectedDateObj.getFullYear() < 2026 || selectedDateObj.getMonth() < 9) {
-      selectedDateObj = new Date(2026, 10, 1); // Default fallback to Nov 1, 2026
+      selectedDateObj = new Date(2026, 11, 1);
     }
     let currentMonth = selectedDateObj.getMonth();
     let currentYear = selectedDateObj.getFullYear();
-
-    let waterAmount = parseInt(localStorage.getItem('itmo_water') || '0', 10);
-    let focusTimeRemaining = 3000;
-    let focusTimerInterval = null;
-    let isTimerRunning = false;
     let cancelledLectures = JSON.parse(localStorage.getItem('itmo_cancelled_lectures') || '{}');
 
-    // Web Audio API Alarm Engine
+    // Web Audio API Continuous Alarm Engine
     let audioCtx = null;
     let alarmBeepInterval = null;
+    let alarmAutoStopTimeout = null;
+    let alarmCountdownInterval = null;
     let isAlarmActive = false;
     let triggeredPrayers = JSON.parse(localStorage.getItem('itmo_triggered_prayers') || '{}');
 
@@ -494,7 +404,7 @@
           const gain = ctx.createGain();
           osc.type = type;
           osc.frequency.setValueAtTime(freq, ctx.currentTime);
-          gain.gain.setValueAtTime(0.2, ctx.currentTime);
+          gain.gain.setValueAtTime(0.22, ctx.currentTime);
           gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
           osc.connect(gain);
           gain.connect(ctx.destination);
@@ -507,7 +417,6 @@
     }
 
     function playPrayerChimeSequence() {
-      // نغمات أذان روحية هادئة وقوية متكررة
       playTone(523.25, 'sine', 0.8, 0);     // C5
       playTone(659.25, 'sine', 0.8, 400);   // E5
       playTone(783.99, 'sine', 1.0, 800);   // G5
@@ -518,39 +427,66 @@
       if (isAlarmActive) return;
       isAlarmActive = true;
 
-      // إظهار نافذة التنبيه
       const modal = document.getElementById('prayer-alarm-modal');
       const titleEl = document.getElementById('alarm-prayer-title');
+      const timerEl = document.getElementById('alarm-auto-stop-timer');
       if (titleEl) titleEl.textContent = `صلاة ${prayerName}`;
+      if (timerEl) timerEl.textContent = '05:00';
       if (modal) {
         modal.classList.remove('hidden');
         modal.classList.add('flex');
       }
 
-      // تشغيل الرنين المتكرر فوراً وكل 2.5 ثانية ولا ينقطع أبداً
       playPrayerChimeSequence();
       alarmBeepInterval = setInterval(() => {
         playPrayerChimeSequence();
       }, 2500);
 
-      // حفظ أنه تم التنبيه لهذه الصلاة اليوم حتى لا يتكرر في نفس الدقيقة
+      // عداد تنازلي 5 دقائق للإيقاف التلقائي
+      let remainingSeconds = 5 * 60;
+      alarmCountdownInterval = setInterval(() => {
+        remainingSeconds--;
+        if (remainingSeconds >= 0 && timerEl) {
+          const mins = Math.floor(remainingSeconds / 60).toString().padStart(2, '0');
+          const secs = (remainingSeconds % 60).toString().padStart(2, '0');
+          timerEl.textContent = `${mins}:${secs}`;
+        }
+      }, 1000);
+
+      // إيقاف المنبه تلقائياً بعد 5 دقائق (300,000 مللي ثانية)
+      alarmAutoStopTimeout = setTimeout(() => {
+        stopPrayerAlarm(true);
+      }, 5 * 60 * 1000);
+
       triggeredPrayers[prayerKey] = true;
       localStorage.setItem('itmo_triggered_prayers', JSON.stringify(triggeredPrayers));
     }
 
-    function stopPrayerAlarm() {
+    function stopPrayerAlarm(isAutoStopped = false) {
       isAlarmActive = false;
       if (alarmBeepInterval) {
         clearInterval(alarmBeepInterval);
         alarmBeepInterval = null;
+      }
+      if (alarmAutoStopTimeout) {
+        clearTimeout(alarmAutoStopTimeout);
+        alarmAutoStopTimeout = null;
+      }
+      if (alarmCountdownInterval) {
+        clearInterval(alarmCountdownInterval);
+        alarmCountdownInterval = null;
       }
       const modal = document.getElementById('prayer-alarm-modal');
       if (modal) {
         modal.classList.add('hidden');
         modal.classList.remove('flex');
       }
-      showToast('تم إيقاف التنبيه.. تقبل الله طاعتكم 🤲');
-      openPostPrayerModalForCurrentUpcoming();
+      if (isAutoStopped) {
+        showToast('تم إيقاف المنبه تلقائياً بعد مرور 5 دقائق ⏰');
+      } else {
+        showToast('تم إيقاف التنبيه.. تقبل الله طاعتكم 🤲');
+        openPostPrayerModalForCurrentUpcoming();
+      }
     }
 
     function testAlarmSound() {
@@ -558,7 +494,6 @@
       triggerPrayerAlarm('التجربة (اختبار الصوت)', 'test_' + Date.now());
     }
 
-    // Official Week Parity Rule: Sept 28 - Oct 4 is Even (زوجي), Oct 5 - Oct 11 is Odd (فردي)
     function getWeekParity(dateObj) {
       const d = dateObj.getDate();
       const m = dateObj.getMonth();
@@ -574,257 +509,212 @@
     // Official Even Week Schedule (Четная неделя)
     const schedulesEven = {
       mon: [
-        { id: 'me_1', time: '04:00 - 04:30', title: 'صلاة الفجر المكتوبة + أذكار الصباح 🌅', type: 'prayer', desc: 'أداء الفجر وقراءة أذكار الصباح.' },
+        { id: 'me_1', time: '04:00 - 04:30', title: 'صلاة الفجر المكتوبة + أذكار الصباح 🌅', type: 'prayer', desc: 'أداء الفجر في وقته (ينتهي وقت الفجر عند بداية الشروق).' },
         { id: 'me_2', time: '10:45 - 11:15', title: 'التحرك المبكر للمحاضرة عبر المترو 🚇', type: 'travel', desc: 'الخروج قبل المحاضرة بـ 45 دقيقة للوصول في الموعد.' },
         { id: 'me_3', time: '11:30 - 13:00', title: 'Дискретная математика — Лекция', type: 'study', desc: 'رياضيات متقطعة (عن بُعد).' },
-        { id: 'me_4', time: '13:20 - 14:00', title: 'صلاة الظهر + الوجبة الأولى 🍽️', type: 'prayer', desc: 'استراحة وتناول الغداء وتغذية الدماغ.' },
-        { id: 'me_5', time: '13:37 - 14:15', title: 'صلاة العصر المكتوبة', type: 'prayer', desc: 'أداء صلاة العصر في وقتها.' },
-        { id: 'me_6', time: '18:26 - 19:00', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'أداء المغرب وأذكار المساء.' },
-        { id: 'me_7', time: '20:21 - 21:00', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام الصلوات الخمس.' }
+        { id: 'me_4', time: '13:20 - 14:00', title: 'صلاة الظهر + الوجبة الأولى 🍽️', type: 'prayer', desc: 'استراحة وتناول الغداء.' },
+        { id: 'me_5', time: '14:26 - 15:00', title: 'صلاة العصر المكتوبة', type: 'prayer', desc: 'أداء صلاة العصر في وقتها.' },
+        { id: 'me_6', time: '16:05 - 16:40', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'أداء المغرب وأذكار المساء.' },
+        { id: 'me_7', time: '18:02 - 18:40', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام الصلوات الخمس.' }
       ],
       tue: [
-        { id: 'te_1', time: '04:00 - 04:30', title: 'صلاة الفجر المكتوبة + أذكار الصباح 🌅', type: 'prayer', desc: 'أداء الفجر والأذكار.' },
+        { id: 'te_1', time: '04:00 - 04:30', title: 'صلاة الفجر المكتوبة + أذكار الصباح 🌅', type: 'prayer', desc: 'أداء الفجر في وقته (ينتهي وقت الفجر عند بداية الشروق).' },
         { id: 'te_2', time: '09:05 - 09:35', title: 'التحرك المبكر إلى المبنى الأول (Песочная наб., д. 14)', type: 'travel', desc: 'ركوب الحافلة/المترو مبكراً.' },
         { id: 'te_3', time: '09:50 - 11:20', title: 'Математический анализ — Лекция', type: 'study', desc: 'المبنى الأول: Песочная наб., д. 14, قاعة 202.' },
         { id: 'te_4', time: '13:20 - 14:00', title: 'صلاة الظهر + الوجبة الأولى 🍽️', type: 'prayer', desc: 'استراحة وتغذية.' },
         { id: 'te_5', time: '13:30 - 15:00', title: 'Математический анализ — Практика', type: 'study', desc: 'المبنى الأول: Песочная наб., д. 14, قاعة 306.' },
-        { id: 'te_6', time: '13:35 - 14:10', title: 'صلاة العصر المكتوبة', type: 'prayer', desc: 'أداء صلاة العصر.' },
+        { id: 'te_6', time: '14:26 - 15:00', title: 'صلاة العصر المكتوبة', type: 'prayer', desc: 'أداء صلاة العصر.' },
         { id: 'te_7', time: '15:30 - 17:00', title: 'Информатика — Практика', type: 'study', desc: 'المبنى الأول: Песочная наб., д. 14, قاعة 311.' },
-        { id: 'te_8', time: '18:20 - 18:50', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
-        { id: 'te_9', time: '20:15 - 21:00', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام الصلوات.' }
+        { id: 'te_8', time: '16:05 - 16:40', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
+        { id: 'te_9', time: '18:02 - 18:40', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام الصلوات.' }
       ],
       wed: [
-        { id: 'wee_1', time: '04:00 - 04:30', title: 'صلاة الفجر المكتوبة + أذكار الصباح 🌅', type: 'prayer', desc: 'الفجر في جماعة.' },
+        { id: 'wee_1', time: '04:00 - 04:30', title: 'صلاة الفجر المكتوبة + أذكار الصباح 🌅', type: 'prayer', desc: 'أداء الفجر في وقته (ينتهي وقت الفجر عند بداية الشروق).' },
         { id: 'wee_2', time: '07:25 - 07:55', title: 'التحرك المبكر إلى المبنى الأول (Песочная наб., д. 14)', type: 'travel', desc: 'الوصول مبكراً للمحاضرة الصباحية.' },
         { id: 'wee_3', time: '08:10 - 09:40', title: 'Введение в профессиональную деятельность — Лекция', type: 'study', desc: 'المبنى الأول: Песочная наб., д. 14, قاعة 202.' },
         { id: 'wee_4', time: '09:50 - 11:20', title: 'Введение в профессиональную деятельность — Практика', type: 'study', desc: 'المبنى الأول: Песочная наб., д. 14, قاعة 202.' },
         { id: 'wee_5', time: '13:20 - 14:00', title: 'صلاة الظهر + الوجبة الأولى 🍽️', type: 'prayer', desc: 'استراحة الغداء.' },
-        { id: 'wee_6', time: '13:32 - 14:10', title: 'صلاة العصر المكتوبة', type: 'prayer', desc: 'أداء صلاة العصر.' },
+        { id: 'wee_6', time: '14:25 - 15:00', title: 'صلاة العصر المكتوبة', type: 'prayer', desc: 'أداء صلاة العصر.' },
         { id: 'wee_7', time: '13:30 - 15:00', title: 'Философия — Лекция', type: 'study', desc: 'المبنى الثاني: ул. Ломоносова, д. 9, قاعة 2202.' },
         { id: 'wee_8', time: '15:30 - 17:00', title: 'Философия — Практика', type: 'study', desc: 'المبنى الثاني: ул. Ломоносова, д. 9, قاعة 1607.' },
-        { id: 'wee_9', time: '18:17 - 18:50', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
+        { id: 'wee_9', time: '16:04 - 16:40', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
         { id: 'wee_10', time: '18:50 - 22:00', title: 'Русский язык (Академический) — Практика', type: 'study', desc: 'المبنى الثاني: ул. Ломоносова.' },
-        { id: 'wee_11', time: '20:13 - 21:00', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام الصلوات.' }
+        { id: 'wee_11', time: '18:01 - 18:40', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام الصلوات.' }
       ],
       thu: [
-        { id: 'the_1', time: '04:00 - 04:30', title: 'صلاة الفجر المكتوبة + أذكار الصباح 🌅', type: 'prayer', desc: 'بداية اليوم (لا توجد محاضرات رسمية).' },
+        { id: 'the_1', time: '04:00 - 04:30', title: 'صلاة الفجر المكتوبة + أذكار الصباح 🌅', type: 'prayer', desc: 'أداء الفجر في وقته (ينتهي وقت الفجر عند بداية الشروق).' },
         { id: 'the_2', time: '13:20 - 14:00', title: 'صلاة الظهر + الوجبة الأولى 🍽️', type: 'prayer', desc: 'صلاة الظهر.' },
-        { id: 'the_3', time: '13:37 - 14:15', title: 'صلاة العصر المكتوبة', type: 'prayer', desc: 'صلاة العصر.' },
-        { id: 'the_4', time: '18:26 - 19:00', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
+        { id: 'the_3', time: '14:23 - 15:00', title: 'صلاة العصر المكتوبة', type: 'prayer', desc: 'صلاة العصر.' },
+        { id: 'the_4', time: '16:03 - 16:40', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
         { id: 'the_5', time: '20:30 - 21:30', title: 'طبخ مجمّع (Batch Cooking) للوجبات 🍲', type: 'work', desc: 'تجهيز وجبات الأسبوع واقتصادياً.' },
-        { id: 'the_6', time: '20:21 - 21:00', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام الصلوات.' }
+        { id: 'the_6', time: '18:00 - 18:40', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام الصلوات.' }
       ],
       fri: [
-        { id: 'fre_1', time: '04:00 - 04:30', title: 'صلاة الفجر المكتوبة + أذكار الصباح 🌅', type: 'prayer', desc: 'الفجر في جماعة.' },
+        { id: 'fre_1', time: '04:00 - 04:30', title: 'صلاة الفجر المكتوبة + أذكار الصباح 🌅', type: 'prayer', desc: 'أداء الفجر في وقته (ينتهي وقت الفجر عند بداية الشروق).' },
         { id: 'fre_2', time: '07:25 - 07:55', title: 'التحرك المبكر إلى المبنى الأول (Песочная наб., д. 14)', type: 'travel', desc: 'الخروج مبكراً.' },
         { id: 'fre_3', time: '08:10 - 09:40', title: 'Алгебра и алгоритмы — Лекция', type: 'study', desc: 'المبنى الأول: Песочная наб., д. 14, قاعة 206.' },
         { id: 'fre_4', time: '11:30 - 13:00', title: 'Алгебра и алгоритмы — Практика', type: 'study', desc: 'المبنى الأول: Песочная наб., д. 14, قاعة 306.' },
         { id: 'fre_5', time: '13:20 - 14:30', title: 'صلاة الجمعة المباركة والراحة الأسبوعية', type: 'prayer', desc: 'صلاة الجمعة وسورة الكهف.' },
-        { id: 'fre_6', time: '13:40 - 14:15', title: 'صلاة العصر المكتوبة', type: 'prayer', desc: 'صلاة العصر.' },
+        { id: 'fre_6', time: '14:22 - 15:00', title: 'صلاة العصر المكتوبة', type: 'prayer', desc: 'صلاة العصر.' },
         { id: 'fre_7', time: '15:00 - 17:00', title: 'Русский язык (Разговорный) — Практика', type: 'study', desc: 'ممارسة اللغة الروسية المحادثة.' },
-        { id: 'fre_8', time: '18:32 - 19:00', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
+        { id: 'fre_8', time: '16:01 - 16:40', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
         { id: 'fre_9', time: '20:00 - 20:30', title: 'التحرك المبكر إلى المبنى الأول للممارسة المسائية', type: 'travel', desc: 'التحرك للمحاضرة المسائية.' },
         { id: 'fre_10', time: '20:30 - 22:00', title: 'Введение в профессиональную деятельность — Практика', type: 'study', desc: 'المبنى الأول: Песочная наб., д. 14, قاعة 306.' },
-        { id: 'fre_11', time: '20:26 - 21:00', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام اليوم.' }
+        { id: 'fre_11', time: '17:59 - 18:40', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام اليوم.' }
       ],
       sat: [
-        { id: 'sae_1', time: '05:00 - 05:30', title: 'الاستيقاظ المبكر وصلاة الفجر + أذكار الصباح 🌅', type: 'prayer', desc: 'بداية معسكر الـ 16 ساعة المكثف.' },
+        { id: 'sae_1', time: '05:00 - 05:30', title: 'الاستيقاظ المبكر وصلاة الفجر + أذكار الصباح 🌅', type: 'prayer', desc: 'بداية معسكر الـ 16 ساعة (ينتهي وقت الفجر عند بداية الشروق).' },
         { id: 'sae_2', time: '05:30 - 09:30', title: 'الفترة الأولى (أ): 4 ساعات متراكم', type: 'camp', desc: 'مراجعة المنهج القديم والحل.' },
         { id: 'sae_3', time: '09:30 - 01:30', title: 'الفترة الأولى (ب): 4 ساعات جديد', type: 'camp', desc: 'مذاكرة الدروس الحالية.' },
         { id: 'sae_4', time: '10:45 - 11:15', title: 'التحرك المبكر إلى المبنى الأول (Песочная наб., д. 14)', type: 'travel', desc: 'التحرك لمحاضرة المعلوماتية.' },
         { id: 'sae_5', time: '11:30 - 13:00', title: 'Информатика — Практика', type: 'study', desc: 'المبنى الأول: Песочная наб., д. 14, قاعة 303.' },
-        { id: 'sae_6', time: '01:30 - 03:30', title: 'صلاة الظهر + الغداء + قيلولة (راحة)', type: 'prayer', desc: 'صلاة الظهر واستعادة النشاط.' },
-        { id: 'sae_7', time: '13:38 - 14:15', title: 'صلاة العصر المكتوبة', type: 'prayer', desc: 'صلاة العصر.' },
+        { id: 'sae_6', time: '13:20 - 15:30', title: 'صلاة الظهر + الغداء + قيلولة (راحة)', type: 'prayer', desc: 'صلاة الظهر واستعادة النشاط.' },
+        { id: 'sae_7', time: '14:21 - 15:00', title: 'صلاة العصر المكتوبة', type: 'prayer', desc: 'صلاة العصر.' },
         { id: 'sae_8', time: '03:30 - 07:30', title: 'الفترة الثانية (أ): 4 ساعات متراكم', type: 'camp', desc: 'البدء بالقديم للمادة الثانية.' },
         { id: 'sae_9', time: '07:30 - 11:30', title: 'الفترة الثانية (ب): 4 ساعات جديد', type: 'camp', desc: 'متابعة المنهج الجديد.' },
-        { id: 'sae_10', time: '18:29 - 19:00', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
-        { id: 'sae_11', time: '20:23 - 21:00', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام معسكر الـ 16 ساعة.' }
+        { id: 'sae_10', time: '16:00 - 16:40', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
+        { id: 'sae_11', time: '17:58 - 18:40', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام معسكر الـ 16 ساعة.' }
       ],
       sun: [
-        { id: 'sue_1', time: '04:00 - 04:30', title: 'صلاة الفجر المكتوبة + أذكار الصباح 🌅', type: 'prayer', desc: 'بداية يوم العمل.' },
+        { id: 'sue_1', time: '04:00 - 04:30', title: 'صلاة الفجر المكتوبة + أذكار الصباح 🌅', type: 'prayer', desc: 'بداية يوم العمل (ينتهي وقت الفجر عند بداية الشروق).' },
         { id: 'sue_2', time: '07:30 - 20:30', title: 'يوم العمل الميداني والعملي (12-13 ساعة) 💼💰', type: 'work', desc: 'مناوبة العمل لتأمين المصاريف اليومية.' },
         { id: 'sue_3', time: '13:20 - 13:50', title: 'صلاة الظهر في وقتها + الوجبة', type: 'prayer', desc: 'أداء صلاة الظهر.' },
-        { id: 'sue_4', time: '13:37 - 14:15', title: 'صلاة العصر في وقتها', type: 'prayer', desc: 'أداء صلاة العصر.' },
-        { id: 'sue_5', time: '18:26 - 19:00', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
-        { id: 'sue_6', time: '20:21 - 21:00', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام العمل والصلوات الخمس.' }
+        { id: 'sue_4', time: '14:21 - 15:00', title: 'صلاة العصر في وقتها', type: 'prayer', desc: 'أداء صلاة العصر.' },
+        { id: 'sue_5', time: '15:59 - 16:40', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
+        { id: 'sue_6', time: '17:57 - 18:40', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام العمل والصلوات الخمس.' }
       ]
     };
 
     // Official Odd Week Schedule (Нечетная неделя)
     const schedulesOdd = {
       mon: [
-        { id: 'mo_1', time: '04:00 - 04:30', title: 'صلاة الفجر المكتوبة + أذكار الصباح 🌅', type: 'prayer', desc: 'أداء الفجر وقراءة أذكار الصباح.' },
+        { id: 'mo_1', time: '04:00 - 04:30', title: 'صلاة الفجر المكتوبة + أذكار الصباح 🌅', type: 'prayer', desc: 'أداء الفجر في وقته (ينتهي وقت الفجر عند بداية الشروق).' },
         { id: 'mo_2', time: '10:45 - 11:15', title: 'التحرك المبكر للمحاضرة (عن بُعد / تدوين)', type: 'travel', desc: 'تجهيز مكان التركيز للمحاضرة.' },
         { id: 'mo_3', time: '11:30 - 13:00', title: 'Дискретная математика — Лекция', type: 'study', desc: 'رياضيات متقطعة (عن بُعد).' },
         { id: 'mo_4', time: '13:20 - 14:00', title: 'صلاة الظهر + الوجبة الأولى 🍽️', type: 'prayer', desc: 'استراحة وتناول الغداء.' },
-        { id: 'mo_5', time: '13:35 - 14:10', title: 'صلاة العصر المكتوبة', type: 'prayer', desc: 'أداء صلاة العصر.' },
+        { id: 'mo_5', time: '14:21 - 15:00', title: 'صلاة العصر المكتوبة', type: 'prayer', desc: 'أداء صلاة العصر.' },
         { id: 'mo_6', time: '14:45 - 15:15', title: 'التحرك المبكر إلى المبنى الثاني (ул. Ломоносова, д. 9)', type: 'travel', desc: 'التحرك لمبنى لومونوسوف للقاعة 1314.' },
         { id: 'mo_7', time: '15:30 - 17:00', title: 'Дискретная математика — Практика', type: 'study', desc: 'المبنى الثاني: ул. Ломоносова, д. 9, قاعة 1314.' },
         { id: 'mo_8', time: '17:10 - 18:40', title: 'Дискретная математика — Практика (تابع)', type: 'study', desc: 'المبنى الثاني: ул. Ломоносова, д. 9, قاعة 1314.' },
-        { id: 'mo_9', time: '18:23 - 19:00', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
-        { id: 'mo_10', time: '20:18 - 21:00', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام الصلوات الخمس.' }
+        { id: 'mo_9', time: '15:58 - 16:40', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
+        { id: 'mo_10', time: '17:56 - 18:40', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام الصلوات الخمس.' }
       ],
       tue: [
-        { id: 'tu_1', time: '04:00 - 04:30', title: 'صلاة الفجر المكتوبة + أذكار الصباح 🌅', type: 'prayer', desc: 'أداء الفجر والأذكار.' },
+        { id: 'tu_1', time: '04:00 - 04:30', title: 'صلاة الفجر المكتوبة + أذكار الصباح 🌅', type: 'prayer', desc: 'أداء الفجر في وقته (ينتهي وقت الفجر عند بداية الشروق).' },
         { id: 'tu_2', time: '09:05 - 09:35', title: 'التحرك المبكر إلى المبنى الأول (Песочная наб., д. 14)', type: 'travel', desc: 'التحرك مبكراً.' },
         { id: 'tu_3', time: '09:50 - 11:20', title: 'Математический анализ — Лекция', type: 'study', desc: 'المبنى الأول: Песочная наб., д. 14, قاعة 202.' },
-        { id: 'tu_4', time: '13:19 - 14:00', title: 'صلاة الظهر + الوجبة الأولى 🍽️', type: 'prayer', desc: 'استراحة وتغذية.' },
-        { id: 'tu_5', time: '13:33 - 14:10', title: 'صلاة العصر المكتوبة', type: 'prayer', desc: 'أداء صلاة العصر.' },
+        { id: 'tu_4', time: '13:20 - 14:00', title: 'صلاة الظهر + الوجبة الأولى 🍽️', type: 'prayer', desc: 'استراحة وتغذية.' },
+        { id: 'tu_5', time: '14:21 - 15:00', title: 'صلاة العصر المكتوبة', type: 'prayer', desc: 'أداء صلاة العصر.' },
         { id: 'tu_6', time: '13:30 - 15:00', title: 'Математический анализ — Практика', type: 'study', desc: 'المبنى الأول: Песочная наб., д. 14, قاعة 306.' },
         { id: 'tu_7', time: '15:30 - 17:00', title: 'Программирование — Практика', type: 'study', desc: 'المبنى الأول: Песочная наб., д. 14, قاعة 306.' },
-        { id: 'tu_8', time: '18:20 - 18:50', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
-        { id: 'tu_9', time: '20:15 - 21:00', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام الصلوات.' }
+        { id: 'tu_8', time: '15:58 - 16:40', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
+        { id: 'tu_9', time: '17:56 - 18:40', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام الصلوات.' }
       ],
       wed: [
-        { id: 'we_1', time: '04:00 - 04:30', title: 'صلاة الفجر المكتوبة + أذكار الصباح 🌅', type: 'prayer', desc: 'الفجر في جماعة.' },
-        { id: 'we_2', time: '13:19 - 14:00', title: 'صلاة الظهر + الوجبة الأولى 🍽️', type: 'prayer', desc: 'استراحة الغداء.' },
+        { id: 'we_1', time: '04:00 - 04:30', title: 'صلاة الفجر المكتوبة + أذكار الصباح 🌅', type: 'prayer', desc: 'أداء الفجر في وقته (ينتهي وقت الفجر عند بداية الشروق).' },
+        { id: 'we_2', time: '13:20 - 14:00', title: 'صلاة الظهر + الوجبة الأولى 🍽️', type: 'prayer', desc: 'استراحة الغداء.' },
         { id: 'we_3', time: '13:00 - 13:30', title: 'التحرك المبكر إلى المبنى الأول (Песочная наб., д. 14)', type: 'travel', desc: 'التحرك لمختبر البرمجة.' },
-        { id: 'we_4', time: '13:32 - 14:10', title: 'صلاة العصر المكتوبة', type: 'prayer', desc: 'أداء صلاة العصر.' },
+        { id: 'we_4', time: '14:21 - 15:00', title: 'صلاة العصر المكتوبة', type: 'prayer', desc: 'أداء صلاة العصر.' },
         { id: 'we_5', time: '13:30 - 15:00', title: 'Программирование — Практика', type: 'study', desc: 'المبنى الأول: Песочная наб., д. 14, قاعة 202.' },
         { id: 'we_6', time: '15:30 - 17:00', title: 'Программирование — Практика (تابع)', type: 'study', desc: 'المبنى الأول: Песочная наб., д. 14, قاعة 202.' },
-        { id: 'we_7', time: '18:17 - 18:50', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
+        { id: 'we_7', time: '15:57 - 16:40', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
         { id: 'we_8', time: '18:15 - 18:45', title: 'التحرك المبكر إلى المبنى الثاني (ул. Ломоносова)', type: 'travel', desc: 'التحرك لمحاضرة اللغة الروسية.' },
         { id: 'we_9', time: '18:50 - 22:00', title: 'Русский язык (Академический) — Практика', type: 'study', desc: 'المبنى الثاني: ул. Ломоносова.' },
-        { id: 'we_10', time: '20:13 - 21:00', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام الصلوات الخمس.' }
+        { id: 'we_10', time: '17:55 - 18:40', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام الصلوات الخمس.' }
       ],
       thu: [
-        { id: 'th_1', time: '04:00 - 04:30', title: 'صلاة الفجر المكتوبة + أذكار الصباح 🌅', type: 'prayer', desc: 'بداية اليوم.' },
-        { id: 'th_2', time: '13:18 - 14:00', title: 'صلاة الظهر + الوجبة الأولى 🍽️', type: 'prayer', desc: 'صلاة الظهر.' },
-        { id: 'th_3', time: '13:30 - 14:10', title: 'صلاة العصر المكتوبة', type: 'prayer', desc: 'صلاة العصر.' },
+        { id: 'th_1', time: '04:00 - 04:30', title: 'صلاة الفجر المكتوبة + أذكار الصباح 🌅', type: 'prayer', desc: 'أداء الفجر في وقته (ينتهي وقت الفجر عند بداية الشروق).' },
+        { id: 'th_2', time: '13:20 - 14:00', title: 'صلاة الظهر + الوجبة الأولى 🍽️', type: 'prayer', desc: 'صلاة الظهر.' },
+        { id: 'th_3', time: '14:20 - 15:00', title: 'صلاة العصر المكتوبة', type: 'prayer', desc: 'صلاة العصر.' },
         { id: 'th_4', time: '14:45 - 15:15', title: 'التحرك المبكر إلى المبنى الرئيسي (Кронверкский пр.)', type: 'travel', desc: 'التحرك لمادة تاريخ الإصلاحات.' },
         { id: 'th_5', time: '15:30 - 17:00', title: 'Реформы и реформаторы в истории России — Практика', type: 'study', desc: 'المبنى الرئيسي: Кронверкский пр., قاعة 1405.' },
-        { id: 'th_6', time: '18:14 - 18:50', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
+        { id: 'th_6', time: '15:56 - 16:40', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
         { id: 'th_7', time: '18:50 - 20:20', title: 'Реформы и реформаторы в истории России — Лекция', type: 'study', desc: 'المبنى الرئيسي: Кронверкский пр., قاعة 1316.' },
         { id: 'th_8', time: '20:30 - 21:30', title: 'طبخ مجمّع (Batch Cooking) للوجبات 🍲', type: 'work', desc: 'تجهيز الوجبات.' },
-        { id: 'th_9', time: '20:10 - 21:00', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام الصلوات.' }
+        { id: 'th_9', time: '17:54 - 18:40', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام الصلوات.' }
       ],
       fri: [
-        { id: 'fr_1', time: '04:00 - 04:30', title: 'صلاة الفجر المكتوبة + أذكار الصباح 🌅', type: 'prayer', desc: 'الفجر في جماعة.' },
+        { id: 'fr_1', time: '04:00 - 04:30', title: 'صلاة الفجر المكتوبة + أذكار الصباح 🌅', type: 'prayer', desc: 'أداء الفجر في وقته (ينتهي وقت الفجر عند بداية الشروق).' },
         { id: 'fr_2', time: '07:25 - 07:55', title: 'التحرك المبكر إلى المبنى الأول (Песочная наб., д. 14)', type: 'travel', desc: 'التحرك صباحاً.' },
         { id: 'fr_3', time: '08:10 - 09:40', title: 'Алгебра и алгоритмы — Лекция', type: 'study', desc: 'المبنى الأول: Песочная наб., д. 14, قاعة 206.' },
         { id: 'fr_4', time: '11:30 - 13:00', title: 'Алгебра и алгоритмы — Практика', type: 'study', desc: 'المبنى الأول: Песочная наб., д. 14, قاعة 306.' },
-        { id: 'fr_5', time: '13:18 - 14:30', title: 'صلاة الجمعة المباركة والراحة الأسبوعية', type: 'prayer', desc: 'صلاة الجمعة وسورة الكهف.' },
-        { id: 'fr_6', time: '13:25 - 14:05', title: 'صلاة العصر المكتوبة', type: 'prayer', desc: 'صلاة العصر.' },
+        { id: 'fr_5', time: '13:20 - 14:30', title: 'صلاة الجمعة المباركة والراحة الأسبوعية', type: 'prayer', desc: 'صلاة الجمعة وسورة الكهف.' },
+        { id: 'fr_6', time: '14:21 - 15:00', title: 'صلاة العصر المكتوبة', type: 'prayer', desc: 'صلاة العصر.' },
         { id: 'fr_7', time: '15:00 - 17:00', title: 'Русский язык (Разговорный) — Практика', type: 'study', desc: 'محادثة اللغة الروسية.' },
-        { id: 'fr_8', time: '18:11 - 18:50', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
+        { id: 'fr_8', time: '15:56 - 16:40', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
         { id: 'fr_9', time: '18:15 - 18:45', title: 'التحرك المبكر إلى المبنى الأول (Песочная наб., д. 14)', type: 'travel', desc: 'التحرك لمحاضرة النشاط المهني.' },
         { id: 'fr_10', time: '18:50 - 20:20', title: 'Введение в профессиональную деятельность — Практика', type: 'study', desc: 'المبنى الأول: Песочная наб., д. 14, قاعة 306.' },
-        { id: 'fr_11', time: '20:07 - 21:00', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام اليوم.' }
+        { id: 'fr_11', time: '17:54 - 18:40', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام اليوم.' }
       ],
       sat: [
-        { id: 'sa_1', time: '05:00 - 05:30', title: 'الاستيقاظ المبكر وصلاة الفجر + أذكار الصباح 🌅', type: 'prayer', desc: 'بداية معسكر الـ 16 ساعة المكثف.' },
+        { id: 'sa_1', time: '05:00 - 05:30', title: 'الاستيقاظ المبكر وصلاة الفجر + أذكار الصباح 🌅', type: 'prayer', desc: 'بداية معسكر الـ 16 ساعة (ينتهي وقت الفجر عند بداية الشروق).' },
         { id: 'sa_2', time: '05:30 - 09:30', title: 'الفترة الأولى (أ): 4 ساعات متراكم', type: 'camp', desc: 'مراجعة المنهج القديم والحل.' },
         { id: 'sa_3', time: '09:30 - 01:30', title: 'الفترة الأولى (ب): 4 ساعات جديد', type: 'camp', desc: 'مذاكرة الدروس الحالية.' },
-        { id: 'sa_4', time: '01:30 - 03:30', title: 'صلاة الظهر + الغداء + قيلولة (راحة)', type: 'prayer', desc: 'صلاة الظهر واستعادة النشاط.' },
-        { id: 'sa_5', time: '13:23 - 14:05', title: 'صلاة العصر المكتوبة', type: 'prayer', desc: 'صلاة العصر.' },
+        { id: 'sa_4', time: '13:20 - 15:30', title: 'صلاة الظهر + الغداء + قيلولة (راحة)', type: 'prayer', desc: 'صلاة الظهر واستعادة النشاط.' },
+        { id: 'sa_5', time: '14:22 - 15:00', title: 'صلاة العصر المكتوبة', type: 'prayer', desc: 'صلاة العصر.' },
         { id: 'sa_6', time: '03:30 - 07:30', title: 'الفترة الثانية (أ): 4 ساعات متراكم', type: 'camp', desc: 'البدء بالقديم للمادة الثانية.' },
         { id: 'sa_7', time: '07:30 - 11:30', title: 'الفترة الثانية (ب): 4 ساعات جديد', type: 'camp', desc: 'متابعة المنهج الجديد.' },
-        { id: 'sa_8', time: '18:08 - 18:45', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
+        { id: 'sa_8', time: '15:55 - 16:40', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
         { id: 'sa_9', time: '18:35 - 18:55', title: 'التجهيز لمحاضرة تاريخ الإصلاحات (عن بُعد عبر Контур Толк)', type: 'travel', desc: 'تجهيز اللابتوب والإنترنت.' },
         { id: 'sa_10', time: '18:50 - 20:20', title: 'Реформы и реформаторы (Лекция)', type: 'study', desc: 'عن بُعد عبر Контур Толк.' },
         { id: 'sa_11', time: '20:30 - 22:00', title: 'Реформы и реформаторы (Практика)', type: 'study', desc: 'عن بُعد عبر Контур Толк.' },
-        { id: 'sa_12', time: '20:05 - 21:00', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام معسكر الـ 16 ساعة.' }
+        { id: 'sa_12', time: '17:55 - 18:40', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام معسكر الـ 16 ساعة.' }
       ],
       sun: [
-        { id: 'su_1', time: '04:00 - 04:30', title: 'صلاة الفجر المكتوبة + أذكار الصباح 🌅', type: 'prayer', desc: 'بداية يوم العمل.' },
+        { id: 'su_1', time: '04:00 - 04:30', title: 'صلاة الفجر المكتوبة + أذكار الصباح 🌅', type: 'prayer', desc: 'بداية يوم العمل (ينتهي وقت الفجر عند بداية الشروق).' },
         { id: 'su_2', time: '07:30 - 20:30', title: 'يوم العمل الميداني والعملي (12-13 ساعة) 💼💰', type: 'work', desc: 'مناوبة العمل لتأمين المصاريف اليومية.' },
-        { id: 'su_3', time: '13:18 - 13:50', title: 'صلاة الظهر في وقتها + الوجبة', type: 'prayer', desc: 'أداء صلاة الظهر.' },
-        { id: 'su_4', time: '13:20 - 14:00', title: 'صلاة العصر في وقتها', type: 'prayer', desc: 'أداء صلاة العصر.' },
-        { id: 'su_5', time: '18:05 - 18:45', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
-        { id: 'su_6', time: '20:02 - 21:00', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام العمل والصلوات الخمس.' }
+        { id: 'su_3', time: '13:20 - 13:50', title: 'صلاة الظهر في وقتها + الوجبة', type: 'prayer', desc: 'أداء صلاة الظهر.' },
+        { id: 'su_4', time: '14:22 - 15:00', title: 'صلاة العصر في وقتها', type: 'prayer', desc: 'أداء صلاة العصر.' },
+        { id: 'su_5', time: '15:55 - 16:40', title: 'صلاة المغرب + أذكار المساء 🌇', type: 'prayer', desc: 'المغرب وأذكار المساء.' },
+        { id: 'su_6', time: '17:53 - 18:40', title: 'صلاة العشاء + أذكار دبر الصلاة 📿', type: 'prayer', desc: 'ختام العمل والصلوات الخمس.' }
       ]
     };
 
-    const defaultHabits = [
-      { id: 'hab_fajr', title: 'صلاة الفجر + أذكار الفجر', category: 'prayer', completed: false, isPostPrayer: 'fajr' },
-      { id: 'hab_morning', title: 'أذكار الصباح المأثورة (20 ذكراً)', category: 'dhikr', completed: false, isAthkarModal: true, athkarType: 'morning' },
-      { id: 'hab_dhuhr', title: 'صلاة الظهر + أذكار دبر الصلاة', category: 'prayer', completed: false, isPostPrayer: 'dhuhr' },
-      { id: 'hab_asr', title: 'صلاة العصر + أذكار دبر الصلاة', category: 'prayer', completed: false, isPostPrayer: 'asr' },
-      { id: 'hab_maghrib', title: 'صلاة المغرب + أذكار المغرب', category: 'prayer', completed: false, isPostPrayer: 'maghrib' },
-      { id: 'hab_evening', title: 'أذكار المساء المأثورة (20 ذكراً)', category: 'dhikr', completed: false, isAthkarModal: true, athkarType: 'evening' },
-      { id: 'hab_isha', title: 'صلاة العشاء + أذكار دبر الصلاة', category: 'prayer', completed: false, isPostPrayer: 'isha' },
-      { id: 'hab_water', title: 'إكمال هدف 3 لتر ماء 💧', category: 'health', completed: false },
-      { id: 'hab_focus', title: 'جلسة تركيز عميق (50 دقيقة) 🧠', category: 'study', completed: false }
-    ];
-
-    let customHabits = JSON.parse(localStorage.getItem('itmo_custom_habits') || '[]');
-    let userHabits = [...defaultHabits, ...customHabits];
-    
-    const todayStr = new Date().toDateString();
-    let savedHabitsState = JSON.parse(localStorage.getItem('itmo_habits_state') || '{}');
-    if (savedHabitsState.date !== todayStr) {
-      savedHabitsState = { date: todayStr, completedIds: [] };
-    }
-    userHabits.forEach(h => { h.completed = savedHabitsState.completedIds.includes(h.id); });
-
-    const morningAthkarList = [
-      { text: "أصبحنا وأصبح الملك للّه، والحمد للّه، لا إله إلّا اللّه وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، رب أسألك خير ما في هذا اليوم وخیر ما بعده وأعوذ بك من شر ما في هذا اليوم وشر ما بعده، رب أعوذ بك من الكسل وسوء الكبر، رب أعوذ بك من عذاب في النار وعذاب في القبر.", count: 1 },
-      { text: "اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور.", count: 1 },
-      { text: "اللهم أنت ربي لا إله إلا أنت خلقتي وأنا عبدك وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي وأبوء بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت.", count: 1 },
-      { text: "اللهم إني أصبحت أشهدك وأشهد حملة عرشك، وملائكتك وجميع خلقك، أنك أنت الله لا إله إلا أنت وحدك لا شريك له، وأن محمداً عبدك ورسولك.", count: 4 },
-      { text: "اللهم ما أصبح بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك له، فلك الحمد ولك الشكر.", count: 1 },
-      { text: "اللهم عافني في بدني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت. اللهم إني أعوذ بك من الكفر، والفقر، اللهم إني أعوذ بك من عذاب القبر لا إله إلا أنت.", count: 3 },
-      { text: "حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم.", count: 7 },
-      { text: "اللهم إني أسألك العافية في الدنيا والآخرة، اللهم إني أسألك العفو والعافية في ديني ودنياي وأهلي ومالي، اللهم استر عوراتي وآمن روعاتي، اللهم احفظني من بين يدي ومن خلفي وعن يميني وعن شمالي ومن فوقي وأعوذ بعظمتك أن أغتال من تحتي.", count: 1 },
-      { text: "اللهم عالم الغيب والشهادة، فاطر السماوات والأرض، رب كل شيء ومليكه، أشهد أن لا إله إلا أنت أعوذ بك من شر نفسي ومن شر الشيطان وشركه وأن أقتراف على نفسي سوءاً أو أجره إلى مسلم.", count: 1 },
-      { text: "بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم.", count: 3 },
-      { text: "رضيت بالله رباً، وبالإسلام ديناً، وبمحمد صلى الله عليه وسلم نبياً.", count: 3 },
-      { text: "يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كله ولا تكلني إلى نفسي طرفة عين.", count: 1 },
-      { text: "أصبحنا وأصبح الملك لله رب العالمين، اللهم إني أسألك خير هذه اليوم: فتحه، ونصره، ونوره، وبركته، وهداه، وأعوذ بك من شر ما فيه وشر ما بعده.", count: 1 },
-      { text: "أصبحنا على فطرة الإسلام وكلمة الإخلاص، ودين نبينا محمد صلى الله عليه وسلم وملة أبينا إبراهيم حنيفاً مسلماً وما كان من المشركين.", count: 1 },
-      { text: "اللهم إني أسألك علماً نافعاً، ورزقاً طيباً، وعملاً متقبلاً.", count: 1 },
-      { text: "سبحان الله وبحمده عدد خلقه ورضا نفسه وزنة عرشه ومداد كلماته.", count: 3 },
-      { text: "سبحان الله وبحمده.", count: 100 },
-      { text: "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.", count: 100 },
-      { text: "أستغفر الله وأتوب إليه.", count: 100 },
-      { text: "اللهم صل وسلم على نبينا محمد.", count: 100 }
-    ];
-
-    const eveningAthkarList = [
-      { text: "امسينا وامسى الملك للّه، والحمد للّه، لا إله إلّا اللّه وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، رب أسألك خير ما في هذه الليله وخير ما بعدها وأعوذ بك من شر ما في هذه الليلة وشر ما بعدها، رب أعوذ بك من الكسل وسوء الكبر، رب أعوذ بك من عذاب في النار وعذاب في القبر.", count: 1 },
-      { text: "اللهم بك أمسينا وبك أصبحنا وبك نحيا وبك نموت وإليك النشور.", count: 1 },
-      { text: "اللهم أنت ربي لا إله إلا أنت خلقتي وأنا عبدك وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي وأبوء بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت.", count: 1 },
-      { text: "اللهم إني امسيت أشهدك وأشهد حملة عرشك، وملائكتك وجميع خلقك، أنك أنت الله لا إله إلا أنت وحدك لا شريك له، وأن محمداً عبدك ورسولك.", count: 4 },
-      { text: "اللهم ما امسى بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك له، فلك الحمد ولك الشكر.", count: 1 },
-      { text: "اللهم عافني في بدني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت. اللهم إني أعوذ بك من الكفر، والفقر، اللهم إني أعوذ بك من عذاب القبر لا إله إلا أنت.", count: 3 },
-      { text: "حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم.", count: 7 },
-      { text: "اللهم إني أسألك العافية في الدنيا والآخرة، اللهم إني أسألك العفو والعافية في ديني ودنياي وأهلي ومالي، اللهم استر عوراتي وآمن روعاتي، اللهم احفظني من بين يدي ومن خلفي وعن يميني وعن شمالي ومن فوقي وأعوذ بعظمتك أن أغتال من تحتي.", count: 1 },
-      { text: "اللهم عالم الغيب والشهادة، فاطر السماوات والأرض، رب كل شيء ومليكه، أشهد أن لا إله إلا أنت أعوذ بك من شر نفسي ومن شر الشيطان وشركه وأن أقتراف على نفسي سوءاً أو أجره إلى مسلم.", count: 1 },
-      { text: "بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم.", count: 3 },
-      { text: "أعوذ بكلمات الله التامات من شر ما خلق.", count: 3 },
-      { text: "امسينا وامسى الملك لله رب العالمين، اللهم إني أسألك خير هذه اليله: فتحها، ونصرها، ونورها، وبركتها، وهداها، وأعوذ بك من شر ما فيها وشر ما بعدها.", count: 1 },
-      { text: "امسينا على فطرة الإسلام وكلمة الإخلاص، ودين نبينا محمد صلى الله عليه وسلم وملة أبينا إبراهيم حنيفاً مسلماً وما كان من المشركين.", count: 1 },
-      { text: "رضيت بالله رباً، وبالإسلام ديناً، وبمحمد صلى الله عليه وسلم نبياً.", count: 3 },
-      { text: "يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كله ولا تكلني إلى نفسي طرفة عين.", count: 1 },
-      { text: "سبحان الله وبحمده عدد خلقه ورضا نفسه وزنة عرشه ومداد كلماته.", count: 3 },
-      { text: "سبحان الله وبحمده.", count: 100 },
-      { text: "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.", count: 100 },
-      { text: "أستغفر الله وأتوب إليه.", count: 100 },
-      { text: "اللهم صل وسلم على نبينا محمد.", count: 100 }
-    ];
-
-    const silentDhikrCollection = [
-      "سُبْحَانَ اللهِ وَبِحَمْدِهِ ، سُبْحَانَ اللهِ الْعَظِيمِ",
-      "لا حَوْلَ وَلا قُوَّةَ إِلاَّ بِاللهِ العَلِيِّ العَظِيمِ",
-      "لا إِلَهَ إِلاَّ أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",
-      "أَسْتَغْفِرُ اللهَ العَظِيمَ الَّذِي لا إِلَهَ إِلاَّ هُوَ الحَيَّ القَيُّومَ وَأَتُوبُ إِلَيْهِ"
-    ];
-    let currentDhikrIdx = 0;
-
     window.onload = function() {
       renderMonthlyCalendar();
+      renderDailyPrayerCards();
       renderSchedule();
-      updateWaterDisplay();
-      updateTimerDisplay();
-      renderHabitsList();
-      updateHabitDashboardStats();
+      updateLiveSystemClock();
       setInterval(updateLiveSystemClock, 1000);
       if (typeof lucide !== 'undefined') lucide.createIcons();
     };
 
-    function cycleDhikrManual() {
-      currentDhikrIdx = (currentDhikrIdx + 1) % silentDhikrCollection.length;
-      document.getElementById('dynamic-dhikr-text').textContent = silentDhikrCollection[currentDhikrIdx];
+    function getSelectedDayPrayer() {
+      const selDay = selectedDateObj.getDate();
+      const selMonth = selectedDateObj.getMonth();
+      return prayersDatabase.find(p => p.day === selDay && p.month === selMonth) || prayersDatabase.find(p => p.day === 1 && p.month === 11);
+    }
+
+    function renderDailyPrayerCards() {
+      const grid = document.getElementById('daily-prayer-cards-grid');
+      const label = document.getElementById('daily-prayers-date-label');
+      if (!grid) return;
+
+      const dayPrayer = getSelectedDayPrayer();
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      if (label) label.textContent = selectedDateObj.toLocaleDateString('ar-EG', options);
+
+      const cards = [
+        { name: 'الفجر', time: dayPrayer.fajr, sub: `ينتهي بالشروق ${dayPrayer.shuruq}`, color: 'emerald', icon: 'sunrise' },
+        { name: 'بداية الشروق', time: dayPrayer.shuruq, sub: 'نهاية وقت صلاة الفجر', color: 'amber', icon: 'sun' },
+        { name: 'الظهر', time: dayPrayer.dhuhr, sub: 'من الجدول الأبيض', color: 'sky', icon: 'sun-medium' },
+        { name: 'العصر', time: dayPrayer.asr, sub: 'معتمد من الجدول الأزرق', color: 'teal', icon: 'cloud-sun' },
+        { name: 'المغرب', time: dayPrayer.maghrib, sub: 'وقت الإفطار والأذكار', color: 'rose', icon: 'sunset' },
+        { name: 'العشاء', time: dayPrayer.isha, sub: 'ختام الصلوات المفروضة', color: 'indigo', icon: 'moon' }
+      ];
+
+      grid.innerHTML = cards.map(c => `
+        <div class="prayer-pill rounded-2xl p-3.5 text-center space-y-1.5 relative overflow-hidden">
+          <div class="flex items-center justify-center gap-1.5 text-${c.color}-400 text-xs font-bold">
+            <i data-lucide="${c.icon}" class="w-3.5 h-3.5"></i>
+            <span>${c.name}</span>
+          </div>
+          <div class="font-mono text-2xl font-black text-white tracking-wide">${c.time}</div>
+          <div class="text-[10px] text-slate-400 leading-tight">${c.sub}</div>
+        </div>
+      `).join('');
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
     function changeMonth(dir) {
@@ -839,9 +729,23 @@
       renderMonthlyCalendar();
     }
 
+    function jumpToToday() {
+      const now = new Date();
+      selectedDateObj = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (selectedDateObj.getFullYear() < 2026 || selectedDateObj.getMonth() < 9) {
+        selectedDateObj = new Date(2026, 11, 1);
+      }
+      currentMonth = selectedDateObj.getMonth();
+      currentYear = selectedDateObj.getFullYear();
+      renderMonthlyCalendar();
+      renderDailyPrayerCards();
+      renderSchedule();
+    }
+
     function selectDate(year, month, day) {
       selectedDateObj = new Date(year, month, day);
       renderMonthlyCalendar();
+      renderDailyPrayerCards();
       renderSchedule();
     }
 
@@ -861,7 +765,7 @@
 
       let html = '';
       for (let i = 0; i < startDay; i++) {
-        html += `<div class="p-1 rounded bg-slate-900/30 opacity-25"></div>`;
+        html += `<div class="p-1 rounded-xl bg-slate-900/20 opacity-20"></div>`;
       }
 
       for (let d = 1; d <= totalDays; d++) {
@@ -870,9 +774,9 @@
         const isSelected = (d === selectedDateObj.getDate() && currentMonth === selectedDateObj.getMonth() && currentYear === selectedDateObj.getFullYear());
 
         html += `
-          <button onclick="selectDate(${currentYear}, ${currentMonth}, ${d})" class="p-1.5 rounded-xl border text-center transition flex flex-col items-center justify-between gap-1 ${isSelected ? 'bg-indigo-600 border-indigo-400 text-white font-black shadow-md shadow-indigo-600/30' : 'bg-slate-900/80 border-white/5 text-slate-300 hover:border-white/20 hover:bg-slate-800'}">
+          <button onclick="selectDate(${currentYear}, ${currentMonth}, ${d})" class="p-1.5 rounded-xl border text-center transition flex flex-col items-center justify-between gap-1 ${isSelected ? 'bg-emerald-600 border-emerald-400 text-white font-black shadow-lg shadow-emerald-600/30' : 'bg-slate-900/80 border-white/5 text-slate-300 hover:border-emerald-500/40 hover:bg-slate-800'}">
             <span class="text-xs font-mono">${d}</span>
-            <span class="text-[8px] px-1 rounded ${parity === 'even' ? 'bg-purple-500/30 text-purple-200' : 'bg-indigo-500/30 text-indigo-200'}">${parity === 'even' ? 'زوجي' : 'فردي'}</span>
+            <span class="text-[8px] px-1 rounded ${isSelected ? 'bg-black/25 text-white' : (parity === 'even' ? 'bg-purple-500/25 text-purple-200' : 'bg-teal-500/25 text-teal-200')}">${parity === 'even' ? 'زوجي' : 'فردي'}</span>
           </button>
         `;
       }
@@ -892,30 +796,64 @@
 
       const schedulesMap = (parity === 'even') ? schedulesEven : schedulesOdd;
       const scheduleItems = schedulesMap[dKey] || [];
+      const dayPrayer = getSelectedDayPrayer();
 
       if (badgeEl) {
-        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-        badgeEl.textContent = `📅 ${selectedDateObj.toLocaleDateString('ar-EG', options)} (${parity === 'even' ? 'أسبوع زوجي Четная' : 'أسبوع فردي Нечетная'})`;
+        const options = { weekday: 'long', month: 'long', day: 'numeric' };
+        badgeEl.textContent = `📅 ${selectedDateObj.toLocaleDateString('ar-EG', options)} (${parity === 'even' ? 'أسبوع زوجي' : 'أسبوع فردي'})`;
       }
 
       let html = '';
       scheduleItems.forEach(item => {
         const isCancelled = !!cancelledLectures[item.id];
+        let displayTime = item.time;
+        let displayTitle = item.title;
+
+        // عرض الصلاة وبجانبها توقيتها الدقيق + بداية الشروق لصلاة الفجر
+        if (item.type === 'prayer' && dayPrayer) {
+          let exactPTime = '';
+          let isFajr = false;
+          if (displayTitle.includes('الفجر')) {
+            exactPTime = dayPrayer.fajr;
+            isFajr = true;
+          }
+          else if (displayTitle.includes('الظهر') || displayTitle.includes('الجمعة')) exactPTime = dayPrayer.dhuhr;
+          else if (displayTitle.includes('العصر')) exactPTime = dayPrayer.asr;
+          else if (displayTitle.includes('المغرب')) exactPTime = dayPrayer.maghrib;
+          else if (displayTitle.includes('العشاء')) exactPTime = dayPrayer.isha;
+
+          if (exactPTime) {
+            if (isFajr) {
+              displayTime = `${dayPrayer.fajr} ➔ ${dayPrayer.shuruq}`;
+              displayTitle = `${item.title} <span class="font-mono text-emerald-300 bg-emerald-500/20 px-2.5 py-0.5 rounded-lg border border-emerald-500/30 text-xs mx-1">⏰ الفجر: ${dayPrayer.fajr}</span> <span class="font-mono text-amber-300 bg-amber-500/20 px-2.5 py-0.5 rounded-lg border border-amber-500/30 text-xs">🌅 بداية الشروق: ${dayPrayer.shuruq}</span>`;
+            } else {
+              const [h, m] = exactPTime.split(':').map(Number);
+              const endMins = h * 60 + m + 30;
+              const endH = Math.floor(endMins / 60).toString().padStart(2, '0');
+              const endM = (endMins % 60).toString().padStart(2, '0');
+              displayTime = `${exactPTime} - ${endH}:${endM}`;
+              displayTitle = `${item.title} <span class="font-mono text-emerald-300 bg-emerald-500/20 px-2.5 py-0.5 rounded-lg border border-emerald-500/30 text-xs mx-1">⏰ ${exactPTime}</span>`;
+            }
+          }
+        }
+
+        const isPrayer = item.type === 'prayer';
+
         html += `
-          <div class="p-4 rounded-2xl bg-slate-950/70 border ${isCancelled ? 'border-rose-500/30 opacity-60 bg-rose-950/10' : 'border-white/5 hover:border-indigo-500/30'} flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 transition">
-            <div class="space-y-1">
+          <div class="p-4 rounded-2xl ${isPrayer ? 'bg-emerald-950/20 border-emerald-500/25' : 'bg-slate-950/60 border-white/5'} border ${isCancelled ? 'border-rose-500/30 opacity-60 bg-rose-950/10' : 'hover:border-emerald-500/30'} flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 transition">
+            <div class="space-y-1.5">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-mono text-[11px] font-bold">${item.time}</span>
-                <h4 class="font-bold text-sm ${isCancelled ? 'line-through text-rose-300' : 'text-white'}">${item.title}</h4>
-                ${isCancelled ? '<span class="text-[10px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">محاضرة ملغاة ❌</span>' : ''}
+                <span class="px-2.5 py-0.5 rounded-lg ${isPrayer ? 'bg-emerald-500/20 text-emerald-300' : 'bg-teal-500/15 text-teal-300'} font-mono text-[11px] font-bold">${displayTime}</span>
+                <h4 class="font-bold text-sm ${isCancelled ? 'line-through text-rose-300' : 'text-white'}">${displayTitle}</h4>
+                ${isCancelled ? '<span class="text-[10px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">ملغاة ❌</span>' : ''}
               </div>
               <p class="text-xs text-slate-400 leading-relaxed">${item.desc}</p>
             </div>
-            <div class="flex items-center gap-2 self-end sm:self-center">
-              ${item.type === 'prayer' ? `<button onclick="openPostPrayerModalForCurrentUpcoming()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-bold transition flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> الأذكار</button>` : ''}
+            <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+              ${isPrayer ? `<button onclick="openPostPrayerModalForCurrentUpcoming()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-bold transition flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> الأذكار</button>` : ''}
               ${item.type === 'study' || item.type === 'travel' ? `
-                <button onclick="toggleLectureCancellation('${item.id}')" class="px-3 py-1.5 rounded-xl ${isCancelled ? 'bg-emerald-600 text-white' : 'bg-rose-500/20 hover:bg-rose-500/30 text-rose-300'} text-xs font-bold transition flex items-center gap-1.5">
-                  <i data-lucide="${isCancelled ? 'check' : 'x-circle'}" class="w-3.5 h-3.5"></i> ${isCancelled ? 'استعادة' : 'إلغاء المحاضرة ❌'}
+                <button onclick="toggleLectureCancellation('${item.id}')" class="px-3 py-1.5 rounded-xl ${isCancelled ? 'bg-emerald-600 text-white' : 'bg-rose-500/15 hover:bg-rose-500/25 text-rose-300'} text-xs font-bold transition flex items-center gap-1.5">
+                  <i data-lucide="${isCancelled ? 'check' : 'x-circle'}" class="w-3.5 h-3.5"></i> ${isCancelled ? 'استعادة' : 'إلغاء ❌'}
                 </button>
               ` : ''}
             </div>
@@ -930,166 +868,7 @@
       cancelledLectures[itemId] = !cancelledLectures[itemId];
       localStorage.setItem('itmo_cancelled_lectures', JSON.stringify(cancelledLectures));
       renderSchedule();
-      showToast('تم تحديث حالة المحاضرة بنجاح ✔');
-    }
-
-    function addWater(amount) {
-      waterAmount = Math.min(3000, waterAmount + amount);
-      localStorage.setItem('itmo_water', waterAmount);
-      updateWaterDisplay();
-      showToast(`تم إضافة ${amount} مل من الماء بنجاح! 💧`);
-    }
-
-    function resetWaterIntake() {
-      waterAmount = 0;
-      localStorage.setItem('itmo_water', waterAmount);
-      updateWaterDisplay();
-      showToast('تم تصفير عداد الماء.');
-    }
-
-    function updateWaterDisplay() {
-      const currentEl = document.getElementById('water-current-amount');
-      const badgeEl = document.getElementById('water-percentage-badge');
-      const progressEl = document.getElementById('water-progress-bar');
-      if (currentEl) currentEl.textContent = waterAmount;
-      const pct = Math.min(100, Math.round((waterAmount / 3000) * 100));
-      if (badgeEl) badgeEl.textContent = `${pct}%`;
-      if (progressEl) progressEl.style.width = `${pct}%`;
-    }
-
-    function startFocusTimer() {
-      if (isTimerRunning) return;
-      isTimerRunning = true;
-      document.getElementById('timer-state-label').textContent = 'قيد التركيز';
-      focusTimerInterval = setInterval(() => {
-        if (focusTimeRemaining > 0) {
-          focusTimeRemaining--;
-          updateTimerDisplay();
-        } else {
-          pauseFocusTimer();
-          showToast('انتهت جلسة التركيز! خذ راحة 10 دقائق ☕');
-        }
-      }, 1000);
-    }
-
-    function pauseFocusTimer() {
-      isTimerRunning = false;
-      clearInterval(focusTimerInterval);
-      document.getElementById('timer-state-label').textContent = 'متوقف';
-    }
-
-    function resetFocusTimer() {
-      pauseFocusTimer();
-      focusTimeRemaining = 3000;
-      updateTimerDisplay();
-      document.getElementById('timer-state-label').textContent = 'جاهز';
-    }
-
-    function setCustomTimerDuration(mins) {
-      pauseFocusTimer();
-      focusTimeRemaining = mins * 60;
-      updateTimerDisplay();
-      document.getElementById('timer-state-label').textContent = `جاهز (${mins}د)`;
-    }
-
-    function applyCustomMinutes() {
-      const input = document.getElementById('custom-minutes-input');
-      if (!input || !input.value) return;
-      const mins = parseInt(input.value, 10);
-      if (isNaN(mins) || mins <= 0) return;
-      setCustomTimerDuration(mins);
-      input.value = '';
-      showToast(`تم ضبط المؤقت على ${mins} دقيقة ✔`);
-    }
-
-    function updateTimerDisplay() {
-      const m = Math.floor(focusTimeRemaining / 60);
-      const s = focusTimeRemaining % 60;
-      const el = document.getElementById('focus-timer-display');
-      if (el) el.textContent = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-    }
-
-    function renderHabitsList() {
-      const container = document.getElementById('habits-list-container');
-      if (!container) return;
-      let html = '';
-      userHabits.forEach((habit, idx) => {
-        let actionTrigger = `toggleHabit(${idx})`;
-        let titleDisplay = habit.title;
-        let badgeType = '';
-        if (habit.category === 'prayer') badgeType = '<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono">صلاة</span>';
-        else if (habit.category === 'dhikr') badgeType = '<span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-mono">أذكار</span>';
-        else if (habit.category === 'health') badgeType = '<span class="text-[9px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-mono">صحة</span>';
-        else if (habit.category === 'study') badgeType = '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono">دراسة</span>';
-        else badgeType = '<span class="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 font-mono">عادة</span>';
-
-        if (habit.isAthkarModal) {
-          if (habit.athkarType === 'morning') actionTrigger = `openAthkarReaderModal('morning')`;
-          if (habit.athkarType === 'evening') actionTrigger = `openAthkarReaderModal('evening')`;
-        } else if (habit.isPostPrayer) {
-          actionTrigger = `openPostPrayerModalForPrayer('${habit.isPostPrayer}')`;
-        }
-
-        html += `
-          <div class="p-2.5 rounded-xl bg-slate-900/60 border border-white/5 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-              <input type="checkbox" ${habit.completed ? 'checked' : ''} onchange="toggleHabit(${idx})" class="w-4 h-4 rounded accent-indigo-600 cursor-pointer">
-              <span class="${habit.completed ? 'line-through opacity-50' : 'text-slate-200'} font-medium text-xs cursor-pointer hover:text-indigo-300 transition" onclick="${(habit.isAthkarModal || habit.isPostPrayer) ? actionTrigger : ''}">${titleDisplay}</span>
-            </div>
-            <div class="flex items-center gap-1.5">
-              ${badgeType}
-              <button onclick="${actionTrigger}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px]">فتح</button>
-            </div>
-          </div>
-        `;
-      });
-      container.innerHTML = html;
-      updateHabitDashboardStats();
-    }
-
-    function toggleHabit(idx) {
-      userHabits[idx].completed = !userHabits[idx].completed;
-      const completedIds = userHabits.filter(h => h.completed).map(h => h.id);
-      localStorage.setItem('itmo_habits_state', JSON.stringify({ date: new Date().toDateString(), completedIds }));
-      renderHabitsList();
-    }
-
-    function addNewCustomHabit() {
-      const input = document.getElementById('new-habit-input');
-      if (!input || !input.value.trim()) return;
-      const newHabitObj = {
-        id: 'custom_' + Date.now(),
-        title: input.value.trim(),
-        category: 'custom',
-        completed: false
-      };
-      userHabits.push(newHabitObj);
-      customHabits.push(newHabitObj);
-      input.value = '';
-      localStorage.setItem('itmo_custom_habits', JSON.stringify(customHabits));
-      renderHabitsList();
-      showToast('تمت إضافة العادة الجديدة وحفظها بنجاح ✔');
-    }
-
-    function resetTodayHabits() {
-      userHabits.forEach(h => h.completed = false);
-      localStorage.setItem('itmo_habits_state', JSON.stringify({ date: new Date().toDateString(), completedIds: [] }));
-      renderHabitsList();
-      showToast('تم تصفير عادات اليوم.');
-    }
-
-    function updateHabitDashboardStats() {
-      const total = userHabits.length;
-      const completed = userHabits.filter(h => h.completed).length;
-      const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
-      const pctText = document.getElementById('habit-percentage-text');
-      const progressBar = document.getElementById('habit-progress-bar');
-      const countsLabel = document.getElementById('habit-counts-label');
-      const statusBadge = document.getElementById('habit-status-badge');
-      if (pctText) pctText.textContent = `${pct}%`;
-      if (progressBar) progressBar.style.width = `${pct}%`;
-      if (countsLabel) countsLabel.textContent = `${completed} من ${total}`;
-      if (statusBadge) statusBadge.textContent = pct === 100 ? 'إتقان تام 🏆' : 'في مسار الإنجاز 💪';
+      showToast('تم تحديث حالة المحاضرة ✔');
     }
 
     function openPrayerModal() {
@@ -1097,18 +876,23 @@
       const tbody = document.getElementById('full-prayer-table-body');
       if (!modal || !tbody) return;
       let html = '';
-      const novPrayers = prayersDatabase.filter(p => p.month === 10);
-      novPrayers.forEach(p => {
-        html += `<tr class="hover:bg-white/5"><td class="p-2.5">${p.day} نوفمبر</td><td class="p-2.5 text-emerald-400 font-bold">${p.fajr}</td><td class="p-2.5">${p.shuruq}</td><td class="p-2.5 text-sky-400">${p.dhuhr}</td><td class="p-2.5 text-amber-400">${p.asr}</td><td class="p-2.5 text-rose-400">${p.maghrib}</td><td class="p-2.5 text-indigo-400">${p.isha}</td></tr>`;
+      const monthLabels = { 9: 'أكتوبر', 10: 'نوفمبر', 11: 'ديسمبر' };
+      const targetMonth = selectedDateObj.getMonth();
+      const filteredPrayers = prayersDatabase.filter(p => p.month === targetMonth);
+      const listToRender = filteredPrayers.length > 0 ? filteredPrayers : prayersDatabase.filter(p => p.month === 11);
+
+      listToRender.forEach(p => {
+        const mLabel = monthLabels[p.month] || 'ديسمبر';
+        const isTodayRow = (p.day === selectedDateObj.getDate() && p.month === selectedDateObj.getMonth());
+        html += `<tr class="${isTodayRow ? 'bg-emerald-500/20 font-bold' : 'hover:bg-white/5'}"><td class="p-2.5">${p.day} ${mLabel}</td><td class="p-2.5 text-emerald-400 font-bold">${p.fajr}</td><td class="p-2.5 text-amber-300">${p.shuruq}</td><td class="p-2.5 text-sky-400">${p.dhuhr}</td><td class="p-2.5 text-teal-300 font-bold">${p.asr}</td><td class="p-2.5 text-rose-400">${p.maghrib}</td><td class="p-2.5 text-indigo-400">${p.isha}</td></tr>`;
       });
       tbody.innerHTML = html;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
     function closePrayerModal() { document.getElementById('prayer-modal').classList.add('hidden'); }
-    function openNutritionModal() { document.getElementById('nutrition-modal').classList.remove('hidden'); document.getElementById('nutrition-modal').classList.add('flex'); }
-    function closeNutritionModal() { document.getElementById('nutrition-modal').classList.add('hidden'); }
     
     function openPostPrayerModalForCurrentUpcoming() { openPostPrayerModalForPrayer('fajr'); }
     function openPostPrayerModalForPrayer(prayerName) {
@@ -1124,76 +908,12 @@
     }
     function closePostPrayerModal() { document.getElementById('post-prayer-modal').classList.add('hidden'); }
 
-    function openAthkarReaderModal(type) {
-      const modal = document.getElementById('athkar-reader-modal');
-      const titleEl = document.getElementById('athkar-modal-title');
-      const listEl = document.getElementById('athkar-reader-list');
-      if (!modal || !listEl) return;
-
-      const items = (type === 'morning') ? morningAthkarList : eveningAthkarList;
-      titleEl.textContent = (type === 'morning') ? 'أذكار الصباح المأثورة (20 ذكراً)' : 'أذكار المساء المأثورة (20 ذكراً)';
-
-      let html = '';
-      items.forEach((item, idx) => {
-        const currentCount = athkarProgressMap[type]?.[idx] || 0;
-        const isCompleted = currentCount >= item.count;
-        html += `
-          <div class="p-3.5 rounded-2xl bg-slate-900 border ${isCompleted ? 'border-emerald-500/60 bg-emerald-950/20' : 'border-white/5'} space-y-2.5" id="athkar-card-${type}-${idx}">
-            <div class="flex items-center justify-between text-xs text-sky-400 font-bold">
-              <span>الذكر رقم ${idx + 1} (المطلوب: <span class="text-amber-300">${item.count}</span>)</span>
-              <button onclick="incrementAthkarCounter('${type}', ${idx}, ${item.count})" class="px-3 py-1.5 rounded-xl ${isCompleted ? 'bg-emerald-600 text-white font-bold' : 'bg-sky-500/20 text-sky-200 hover:bg-sky-500/30'} font-mono text-xs transition flex items-center gap-2" id="athkar-btn-${type}-${idx}">
-                <span>العدّاد: <strong id="athkar-count-${type}-${idx}" class="${isCompleted ? 'text-white' : 'text-sky-300'} font-black text-sm">${currentCount}</strong> / ${item.count}</span>
-                <i data-lucide="${isCompleted ? 'check-circle-2' : 'plus-circle'}" class="w-4 h-4"></i>
-              </button>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${item.text}</p>
-          </div>
-        `;
-      });
-      listEl.innerHTML = html;
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      if (typeof lucide !== 'undefined') lucide.createIcons();
-    }
-
-    let athkarProgressMap = { morning: {}, evening: {} };
-    function incrementAthkarCounter(type, idx, targetCount) {
-      if (!athkarProgressMap[type]) athkarProgressMap[type] = {};
-      if (!athkarProgressMap[type][idx]) athkarProgressMap[type][idx] = 0;
-      
-      if (athkarProgressMap[type][idx] < targetCount) {
-        athkarProgressMap[type][idx]++;
-        const countEl = document.getElementById(`athkar-count-${type}-${idx}`);
-        const cardEl = document.getElementById(`athkar-card-${type}-${idx}`);
-        const btnEl = document.getElementById(`athkar-btn-${type}-${idx}`);
-        if (countEl) countEl.textContent = athkarProgressMap[type][idx];
-        if (athkarProgressMap[type][idx] === targetCount) {
-          if (cardEl) {
-            cardEl.classList.remove('border-white/5');
-            cardEl.classList.add('border-emerald-500/60', 'bg-emerald-950/20');
-          }
-          if (btnEl) {
-            btnEl.className = 'px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-mono text-xs font-bold flex items-center gap-2';
-          }
-        }
-      }
-    }
-
-    function closeAthkarReaderModal() { 
-      document.getElementById('athkar-reader-modal').classList.add('hidden'); 
-    }
-    
-    function completeCurrentAthkarFromModal() {
-      showToast('تم تسجيل قراءة الأذكار بنجاح ✔');
-      closeAthkarReaderModal();
-    }
-
     let tasbeehCounters = { subhan: 0, hamd: 0, takbeer: 0 };
     function switchPostPrayerTab(tab) {
       ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(t => {
         const btn = document.getElementById(`tab-${t}`);
         if (btn) {
-          btn.className = (t === tab) ? 'px-3 py-1.5 rounded-xl font-bold transition shrink-0 bg-emerald-600 text-white' : 'px-3 py-1.5 rounded-xl font-bold transition shrink-0 bg-slate-800 text-slate-300 hover:text-white';
+          btn.className = (t === tab) ? 'px-3.5 py-1.5 rounded-xl font-bold transition shrink-0 bg-emerald-600 text-white' : 'px-3.5 py-1.5 rounded-xl font-bold transition shrink-0 bg-slate-800 text-slate-300 hover:text-white';
         }
       });
       const container = document.getElementById('post-prayer-content-container');
@@ -1283,10 +1003,10 @@
       const currentDayNum = now.getDate();
       const currentMonthNum = now.getMonth();
       
-      document.getElementById('live-detailed-date-display').innerHTML = `📅 ${now.toLocaleDateString('ar-EG', { weekday: 'long', month: 'long', day: 'numeric' })} - الوقت: ${now.toLocaleTimeString()}`;
+      document.getElementById('live-detailed-date-display').innerHTML = `📅 ${now.toLocaleDateString('ar-EG', { weekday: 'long', month: 'long', day: 'numeric' })} • الساعة الآن: <span class="font-mono text-emerald-300 font-bold">${now.toLocaleTimeString()}</span>`;
 
       let todayPrayerData = prayersDatabase.find(p => p.day === currentDayNum && p.month === currentMonthNum);
-      if (!todayPrayerData) todayPrayerData = prayersDatabase.find(p => p.day === 1 && p.month === 10); // Fallback to Nov 1
+      if (!todayPrayerData) todayPrayerData = prayersDatabase.find(p => p.day === 1 && p.month === 11);
 
       const timeToMinutes = (tStr) => {
         const [h, m] = tStr.split(':').map(Number);
@@ -1298,7 +1018,6 @@
       const currentM = now.getMinutes().toString().padStart(2, '0');
       const currentTimeStr = `${currentH}:${currentM}`;
 
-      // الصلوات المفروضة الخمس للتنبيه والعد التنازلي
       const obligatoryPrayers = [
         { name: 'الفجر', key: 'fajr', time: todayPrayerData.fajr },
         { name: 'الظهر', key: 'dhuhr', time: todayPrayerData.dhuhr },
@@ -1307,7 +1026,6 @@
         { name: 'العشاء', key: 'isha', time: todayPrayerData.isha }
       ];
 
-      // التحقق اللحظي هل حان موعد أي صلاة الآن؟
       const todayDateKey = `${now.getFullYear()}_${currentMonthNum}_${currentDayNum}`;
       obligatoryPrayers.forEach(pr => {
         const fullKey = `${todayDateKey}_${pr.key}_${pr.time}`;
@@ -1316,7 +1034,6 @@
         }
       });
 
-      // حساب الصلاة القادمة والوقت المتبقي بدقة
       let nextPrayer = obligatoryPrayers[0];
       let diffMinutes = timeToMinutes(nextPrayer.time) - nowMinutes;
 
