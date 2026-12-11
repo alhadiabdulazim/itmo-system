@@ -778,6 +778,15 @@
     let sunnahRawatibState = JSON.parse(localStorage.getItem('itmo_sunnah_rawatib') || '{}');
     let russianProgressState = JSON.parse(localStorage.getItem('itmo_russian_progress') || '{"ankiToday":false,"book1Lessons":12,"book2Lessons":5,"book3Lessons":0}');
 
+    // متغيرات محرك الصوت والتنبيهات (إصلاح ReferenceError)
+    let alarmAudioCtx = null;
+    let alarmLoopInterval = null;
+    let alarmAutoStopTimeout = null;
+    let alarmCountdownInterval = null;
+    let isAlarmActive = false;
+    let currentAlarmType = 'prayer';
+    let triggeredPrayers = {};
+
     // =========================================================================
     // حاسبة التاريخ الهجري الدقيق والأيام المستحب صيامها (الأيام البيض وغيرها)
     // =========================================================================
