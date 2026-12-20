@@ -474,6 +474,83 @@
       </div>
     </div>
 
+    <!-- Weekly Prayer Tracker & Mandatory Qada (Missed Prayers) Box -->
+    <div class="glass-panel rounded-3xl p-5 sm:p-6 border border-rose-500/35 bg-gradient-to-l from-blue-950/45 via-slate-950/90 to-rose-950/35 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-blue-500/20">
+        <div class="flex items-center gap-3">
+          <div class="p-2.5 rounded-2xl bg-blue-500/20 text-blue-300 border border-blue-400/35">
+            <i data-lucide="check-square" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-white">الجدول الأسبوعي لمتابعة الصلوات وصندوق القضاء الإلزامي</h2>
+            <p class="text-xs text-slate-300">اضغط على أي صلاة لتحديدها: <span class="text-blue-300 font-bold">صليتها ✔</span> أو <span class="text-rose-400 font-bold">فاتتني (تُرحّل للقضاء الإلزامي ❌)</span></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="weekly-prayer-score-badge" class="text-xs font-mono font-bold px-3 py-1.5 rounded-xl bg-blue-500/20 text-blue-200 border border-blue-400/30">الأسبوع: 0 / 35 صلاة</span>
+          <span id="mandatory-qada-count-badge" class="text-xs font-mono font-bold px-3 py-1.5 rounded-xl bg-rose-500/25 text-rose-300 border border-rose-500/40">قضاء إلزامي: 0</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+        <!-- Weekly 7-Day x 5-Prayer Interactive Table -->
+        <div class="lg:col-span-2 overflow-x-auto custom-scroll rounded-2xl border border-blue-500/25 bg-slate-950/80">
+          <table class="w-full text-center text-xs">
+            <thead>
+              <tr class="border-b border-blue-500/20 bg-blue-950/40 text-slate-200">
+                <th class="p-3 text-right font-bold">اليوم والتاريخ</th>
+                <th class="p-2.5 text-blue-300 font-bold">الفجر</th>
+                <th class="p-2.5 text-sky-300 font-bold">الظهر</th>
+                <th class="p-2.5 text-indigo-300 font-bold">العصر</th>
+                <th class="p-2.5 text-rose-300 font-bold">المغرب</th>
+                <th class="p-2.5 text-blue-200 font-bold">العشاء</th>
+              </tr>
+            </thead>
+            <tbody id="weekly-prayer-tracker-tbody" class="divide-y divide-blue-500/15">
+              <!-- Populated dynamically via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Mandatory Qada (Missed Prayers) Side Box -->
+        <div class="rounded-2xl border-2 border-rose-500/45 bg-rose-950/25 p-4 space-y-3 flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between border-b border-rose-500/25 pb-2">
+              <h3 class="text-sm font-black text-rose-300 flex items-center gap-1.5">
+                <i data-lucide="alert-octagon" class="w-4 h-4 text-rose-400"></i>
+                صندوق القضاء الإلزامي (في ذمتك)
+              </h3>
+              <button onclick="openAddManualQadaPrompt()" title="إضافة صلاة فائتة يدوياً" class="px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 text-[11px] font-bold border border-rose-500/35 transition">
+                + إضافة قضاء
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              أي صلاة تُسجّل كـ <span class="text-rose-300 font-bold">«فاتتني»</span> في جدول الأسبوع تظهر هنا فوراً كدينٍ واجب القضاء فوراً، ولا تُزال إلا بعد الضغط على <span class="text-blue-300 font-bold">«تم القضاء ✔»</span>.
+            </p>
+          </div>
+
+          <div id="mandatory-qada-list" class="space-y-2 max-h-64 overflow-y-auto custom-scroll pr-1">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Manual Qada Bar (Hidden by default) -->
+      <div id="manual-qada-bar" class="hidden pt-3 border-t border-rose-500/25 flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-rose-300 font-bold">إضافة صلاة فائتة للقضاء الإلزامي:</span>
+        <select id="manual-qada-prayer-select" class="px-3 py-2 rounded-xl bg-slate-950 border border-blue-500/35 text-white font-bold">
+          <option value="الفجر">صلاة الفجر</option>
+          <option value="الظهر">صلاة الظهر</option>
+          <option value="العصر">صلاة العصر</option>
+          <option value="المغرب">صلاة المغرب</option>
+          <option value="العشاء">صلاة العشاء</option>
+        </select>
+        <input type="text" id="manual-qada-note-input" placeholder="ملاحظة (مثلاً: أمس / فجر الثلاثاء)" class="px-3 py-2 rounded-xl bg-slate-950 border border-blue-500/35 text-white flex-1 min-w-[160px]">
+        <button onclick="addManualQadaItem()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold transition">إضافة للقضاء الإلزامي</button>
+        <button onclick="document.getElementById('manual-qada-bar').classList.add('hidden')" class="px-3 py-2 rounded-xl bg-slate-900 text-slate-400 hover:text-white">إلغاء</button>
+      </div>
+    </div>
+
     <!-- Main 2-Column Layout: Schedule (Left/Main) & Monthly Calendar (Right/Sidebar) -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
       
@@ -777,188 +854,188 @@
     let qiyamSettings = JSON.parse(localStorage.getItem('itmo_qiyam_settings') || '{"enabled":true,"offset":"last_third","customTime":"05:30"}');
     let sunnahRawatibState = JSON.parse(localStorage.getItem('itmo_sunnah_rawatib') || '{}');
     let russianProgressState = JSON.parse(localStorage.getItem('itmo_russian_progress') || '{"ankiToday":false,"book1Lessons":12,"book2Lessons":5,"book3Lessons":0}');
-
-    // متغيرات محرك الصوت والتنبيهات (إصلاح ReferenceError)
-    let alarmAudioCtx = null;
-    let alarmLoopInterval = null;
-    let alarmAutoStopTimeout = null;
-    let alarmCountdownInterval = null;
-    let isAlarmActive = false;
-    let currentAlarmType = 'prayer';
-    let triggeredPrayers = {};
-
-    // =========================================================================
-    // حاسبة التاريخ الهجري الدقيق والأيام المستحب صيامها (الأيام البيض وغيرها)
-    // =========================================================================
-    function getHijriInfo(dateObj) {
-      try {
-        const parts = new Intl.DateTimeFormat('en-TN-u-ca-islamic-umalqura', {
-          day: 'numeric',
-          month: 'numeric',
-          year: 'numeric'
-        }).formatToParts(dateObj);
-
-        const hDay = parseInt(parts.find(p => p.type === 'day').value, 10);
-        const hMonth = parseInt(parts.find(p => p.type === 'month').value, 10);
-        const hYear = parseInt(parts.find(p => p.type === 'year').value, 10);
-
-        const hijriMonthsAr = [
-          '', 'محرم', 'صفر', 'ربيع الأول', 'ربيع الثاني',
-          'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان',
-          'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'
-        ];
-
-        const dow = dateObj.getDay(); // 1=Mon, 4=Thu
-        const isWhiteDay = (hDay === 13 || hDay === 14 || hDay === 15) && hMonth !== 9;
-        const isMonOrThu = (dow === 1 || dow === 4) && hMonth !== 9;
-        const isAshura = (hMonth === 1 && (hDay === 9 || hDay === 10));
-        const isArafah = (hMonth === 12 && hDay === 9);
-        const isDhulHijjahFirst9 = (hMonth === 12 && hDay >= 1 && hDay <= 9);
-        const isRamadan = (hMonth === 9);
-
-        let fastingReasons = [];
-        if (isRamadan) fastingReasons.push('شهر رمضان المبارك (فرض)');
-        if (isWhiteDay) fastingReasons.push(`الأيام البيض (${hDay} ${hijriMonthsAr[hMonth]})`);
-        if (isMonOrThu) fastingReasons.push(`سُنة ${dow === 1 ? 'الإثنين' : 'الخميس'}`);
-        if (isAshura) fastingReasons.push(hDay === 10 ? 'يوم عاشوراء (يكفّر سنة ماضية)' : 'تاسوعاء');
-        if (isArafah) fastingReasons.push('يوم عرفة (يكفّر سنتين)');
-        else if (isDhulHijjahFirst9) fastingReasons.push('عشر ذي الحجة المباركة');
-
-        return {
-          day: hDay,
-          month: hMonth,
-          year: hYear,
-          monthName: hijriMonthsAr[hMonth] || '',
-          formatted: `${hDay} ${hijriMonthsAr[hMonth] || ''} ${hYear} هـ`,
-          isFastingRecommended: fastingReasons.length > 0,
-          fastingReasons
-        };
-      } catch (e) {
-        return { day: 1, month: 6, year: 1448, monthName: 'جمادى الآخرة', formatted: '1448 هـ', isFastingRecommended: false, fastingReasons: [] };
-      }
-    }
-
-    function getRussianDailyFocus(dateObj) {
-      const dow = dateObj.getDay();
-      if (dow === 1 || dow === 4) {
-        return {
-          bookTitle: 'الكتاب الأول للغة الروسية (المستوى التأسيسي)',
-          taskDesc: 'مراجعة بطاقات Anki اليومية (30 دقيقة) + فهم ومراجعة قواعد ونصوص الكتاب الأول (30 دقيقة).'
-        };
-      } else if (dow === 2 || dow === 5) {
-        return {
-          bookTitle: 'الكتاب الثاني للغة الروسية (المستوى المتوسط)',
-          taskDesc: 'مراجعة بطاقات Anki اليومية (30 دقيقة) + فهم ومراجعة تراكيب ونصوص الكتاب الثاني (30 دقيقة).'
-        };
-      } else {
-        return {
-          bookTitle: 'الكتاب الثالث للغة الروسية (المستوى المتقدم)',
-          taskDesc: 'مراجعة بطاقات Anki اليومية (30 دقيقة) + فهم ومراجعة نصوص ومفردات الكتاب الثالث (30 دقيقة).'
-        };
-      }
-    }
-
-    function renderRussianAndHijriCards() {
-      const booksGrid = document.getElementById('russian-books-tracker-grid');
-      const focusBadge = document.getElementById('russian-today-focus-badge');
-      const hijriBadge = document.getElementById('selected-hijri-badge');
-      const advisorBox = document.getElementById('hijri-fasting-advisor-box');
-
-      const rusFocus = getRussianDailyFocus(selectedDateObj);
-      if (focusBadge) focusBadge.textContent = `تركيز اليوم: ${rusFocus.bookTitle.split('(')[0].trim()}`;
-
-      const dateKey = `${selectedDateObj.getFullYear()}-${selectedDateObj.getMonth()}-${selectedDateObj.getDate()}`;
-      const ankiDoneToday = !!(dailyHabitsState[dateKey] && dailyHabitsState[dateKey].anki_done);
-
-      if (booksGrid) {
-        booksGrid.innerHTML = `
-          <div class="p-3.5 rounded-2xl bg-slate-950/85 border ${ankiDoneToday ? 'border-blue-400' : 'border-rose-500/35'} flex flex-col justify-between gap-2">
-            <div>
-              <div class="font-bold text-rose-300">🗂️ تطبيق Anki اليومي</div>
-              <div class="text-[11px] text-slate-300 mt-1">مراجعة الكلمات المتراكمة + إضافة 15–20 كلمة روسية جديدة يومياً.</div>
-            </div>
-            <button onclick="toggleAnkiToday()" class="w-full py-1.5 rounded-xl font-bold text-[11px] transition ${ankiDoneToday ? 'bg-blue-600 text-white' : 'bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/30'}">
-              ${ankiDoneToday ? 'تمت مراجعة Anki اليوم ✔' : 'تسجيل مراجعة Anki اليوم'}
-            </button>
-          </div>
-
-          <div class="p-3.5 rounded-2xl bg-slate-950/85 border border-blue-500/25 flex flex-col justify-between gap-2">
-            <div>
-              <div class="font-bold text-blue-300">📘 كتاب الروسية (الأول)</div>
-              <div class="text-[11px] text-slate-300 mt-1">فهم القواعد الأساسية + مراجعة شاملة للدروس.</div>
-            </div>
-            <div class="flex items-center justify-between bg-slate-900 px-2.5 py-1.5 rounded-xl border border-blue-500/20">
-              <span class="text-[11px] text-slate-300">درس مُراجع: <strong class="text-white font-mono">${russianProgressState.book1Lessons}</strong></span>
-              <button onclick="incrementRussianBook('book1Lessons')" class="px-2 py-0.5 rounded bg-blue-600 text-white font-mono text-xs font-bold">+1</button>
-            </div>
-          </div>
-
-          <div class="p-3.5 rounded-2xl bg-slate-950/85 border border-sky-500/25 flex flex-col justify-between gap-2">
-            <div>
-              <div class="font-bold text-sky-300">📗 كتاب الروسية (الثاني)</div>
-              <div class="text-[11px] text-slate-300 mt-1">فهم الحالات الإعرابية والجمل + مراجعة مستمرة.</div>
-            </div>
-            <div class="flex items-center justify-between bg-slate-900 px-2.5 py-1.5 rounded-xl border border-sky-500/20">
-              <span class="text-[11px] text-slate-300">درس مُراجع: <strong class="text-white font-mono">${russianProgressState.book2Lessons}</strong></span>
-              <button onclick="incrementRussianBook('book2Lessons')" class="px-2 py-0.5 rounded bg-sky-600 text-white font-mono text-xs font-bold">+1</button>
-            </div>
-          </div>
-
-          <div class="p-3.5 rounded-2xl bg-slate-950/85 border border-indigo-500/25 flex flex-col justify-between gap-2">
-            <div>
-              <div class="font-bold text-indigo-300">📕 كتاب الروسية (الثالث)</div>
-              <div class="text-[11px] text-slate-300 mt-1">فهم النصوص المتقدمة والمصطلحات + مراجعة دورية.</div>
-            </div>
-            <div class="flex items-center justify-between bg-slate-900 px-2.5 py-1.5 rounded-xl border border-indigo-500/20">
-              <span class="text-[11px] text-slate-300">درس مُراجع: <strong class="text-white font-mono">${russianProgressState.book3Lessons}</strong></span>
-              <button onclick="incrementRussianBook('book3Lessons')" class="px-2 py-0.5 rounded bg-indigo-600 text-white font-mono text-xs font-bold">+1</button>
-            </div>
-          </div>
-        `;
-      }
-
-      const hInfo = getHijriInfo(selectedDateObj);
-      if (hijriBadge) hijriBadge.textContent = `🌙 ${hInfo.formatted}`;
-      if (advisorBox) {
-        if (hInfo.isFastingRecommended) {
-          advisorBox.innerHTML = `
-            <div class="font-bold text-rose-300 mb-1">✨ يوم صيام مستحب ومبارك!</div>
-            <div class="text-xs text-white">السبب: <strong>${hInfo.fastingReasons.join(' + ')}</strong>.</div>
-            <div class="text-[11px] text-blue-300 mt-1">🔔 منبه السحور مفعّل تلقائياً قبل أذان الفجر بـ 40 دقيقة.</div>
-          `;
-        } else {
-          // البحث عن أقرب يوم صيام قادم خلال الـ 15 يوماً القادمة
-          let nextFastMsg = '';
-          for (let i = 1; i <= 15; i++) {
-            const probe = new Date(selectedDateObj.getFullYear(), selectedDateObj.getMonth(), selectedDateObj.getDate() + i);
-            const pInfo = getHijriInfo(probe);
-            if (pInfo.isFastingRecommended) {
-              nextFastMsg = `أقرب يوم صيام قادم: <strong>${probe.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' })}</strong> (${pInfo.formatted}) — <em>${pInfo.fastingReasons[0]}</em>.`;
-              break;
-            }
-          }
-          advisorBox.innerHTML = `
-            <div class="text-slate-300">اليوم <strong>${hInfo.formatted}</strong> ليس من أيام الصيام الخاصة.</div>
-            <div class="text-[11px] text-blue-300 mt-1.5">${nextFastMsg}</div>
-          `;
-        }
-      }
-    }
-
-    function toggleAnkiToday() {
-      const dateKey = `${selectedDateObj.getFullYear()}-${selectedDateObj.getMonth()}-${selectedDateObj.getDate()}`;
-      if (!dailyHabitsState[dateKey]) dailyHabitsState[dateKey] = {};
-      dailyHabitsState[dateKey].anki_done = !dailyHabitsState[dateKey].anki_done;
-      localStorage.setItem('itmo_daily_habits', JSON.stringify(dailyHabitsState));
-      renderRussianAndHijriCards();
-      showToast('تم تسجيل مراجعة كلمات Anki اليومية ✔');
-    }
-
+    let weeklyPrayerStatus = JSON.parse(localStorage.getItem('itmo_weekly_prayer_status') || '{}'); // 'done' | 'missed' | ''
+    let manualQadaItems = JSON.parse(localStorage.getItem('itmo_manual_qada_items') || '[]');
+// ... existing code ... -->
     function incrementRussianBook(key) {
       russianProgressState[key] = (russianProgressState[key] || 0) + 1;
       localStorage.setItem('itmo_russian_progress', JSON.stringify(russianProgressState));
       renderRussianAndHijriCards();
       showToast('تم تحديث تقدمك في كتب اللغة الروسية ✔');
+    }
+
+    // =========================================================================
+    // الجدول الأسبوعي المخصص للصلوات وصندوق القضاء الإلزامي (Qada Tracker)
+    // =========================================================================
+    const fivePrayersMeta = [
+      { key: 'fajr', name: 'الفجر' },
+      { key: 'dhuhr', name: 'الظهر' },
+      { key: 'asr', name: 'العصر' },
+      { key: 'maghrib', name: 'المغرب' },
+      { key: 'isha', name: 'العشاء' }
+    ];
+
+    function getWeekDaysForDate(baseDate) {
+      // يبدأ الأسبوع من الإثنين وينتهي بالأحد
+      const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+      const day = d.getDay(); // 0=Sun, 1=Mon...
+      const diffToMon = (day === 0 ? -6 : 1 - day);
+      const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() + diffToMon);
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        days.push(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i));
+      }
+      return days;
+    }
+
+    function renderWeeklyPrayerTracker() {
+      const tbody = document.getElementById('weekly-prayer-tracker-tbody');
+      const qadaListEl = document.getElementById('mandatory-qada-list');
+      const scoreBadge = document.getElementById('weekly-prayer-score-badge');
+      const qadaBadge = document.getElementById('mandatory-qada-count-badge');
+      if (!tbody || !qadaListEl) return;
+
+      const weekDays = getWeekDaysForDate(selectedDateObj);
+      let doneCount = 0;
+      let tbodyHtml = '';
+
+      weekDays.forEach(dayObj => {
+        const dKey = `${dayObj.getFullYear()}-${dayObj.getMonth() + 1}-${dayObj.getDate()}`;
+        const isSelectedRow = (dayObj.getDate() === selectedDateObj.getDate() && dayObj.getMonth() === selectedDateObj.getMonth() && dayObj.getFullYear() === selectedDateObj.getFullYear());
+        const dayLabel = dayObj.toLocaleDateString('ar-EG', { weekday: 'short', day: 'numeric', month: 'short' });
+
+        let rowCells = `<td class="p-2.5 text-right font-bold ${isSelectedRow ? 'text-rose-300' : 'text-slate-200'} whitespace-nowrap">${isSelectedRow ? '👈 ' : ''}${dayLabel}</td>`;
+
+        fivePrayersMeta.forEach(pr => {
+          const cellKey = `${dKey}_${pr.key}`;
+          const status = weeklyPrayerStatus[cellKey] || '';
+          if (status === 'done') doneCount++;
+
+          let btnClass = 'bg-slate-900/90 border-blue-500/20 text-slate-400 hover:border-blue-400';
+          let btnLabel = '—';
+          if (status === 'done') {
+            btnClass = 'bg-blue-600/35 border-blue-400 text-blue-100 font-black shadow-sm shadow-blue-500/20';
+            btnLabel = 'صليتها ✔';
+          } else if (status === 'missed') {
+            btnClass = 'bg-rose-600/35 border-rose-500 text-rose-200 font-black animate-pulse';
+            btnLabel = 'فاتتني ❌';
+          }
+
+          rowCells += `
+            <td class="p-1.5">
+              <button onclick="cycleWeeklyPrayerStatus('${cellKey}')" title="اضغط للتبديل: صليتها ✔ / فاتتني ❌ / لم تُسجّل" class="w-full py-1.5 px-2 rounded-xl border text-[11px] transition ${btnClass}">
+                ${btnLabel}
+              </button>
+            </td>
+          `;
+        });
+
+        tbodyHtml += `<tr class="${isSelectedRow ? 'bg-blue-950/35' : 'hover:bg-slate-900/50'} transition">${rowCells}</tr>`;
+      });
+
+      tbody.innerHTML = tbodyHtml;
+      if (scoreBadge) scoreBadge.textContent = `الأسبوع: ${doneCount} / 35 صلاة`;
+
+      // تجميع جميع الصلوات الفائتة (من كل التواريخ المسجلة + الإضافات اليدوية)
+      const missedList = [];
+      Object.keys(weeklyPrayerStatus).forEach(k => {
+        if (weeklyPrayerStatus[k] === 'missed') {
+          const [datePart, pKey] = k.split('_');
+          const [y, m, d] = datePart.split('-').map(Number);
+          const pObj = fivePrayersMeta.find(x => x.key === pKey);
+          const dObj = new Date(y, m - 1, d);
+          missedList.push({
+            source: 'table',
+            key: k,
+            prayerName: pObj ? pObj.name : pKey,
+            dateText: dObj.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' })
+          });
+        }
+      });
+
+      manualQadaItems.forEach((item, idx) => {
+        missedList.push({
+          source: 'manual',
+          index: idx,
+          prayerName: item.prayerName,
+          dateText: item.note || 'قضاء مُضاف يدوياً'
+        });
+      });
+
+      if (qadaBadge) qadaBadge.textContent = `قضاء إلزامي: ${missedList.length}`;
+
+      if (missedList.length === 0) {
+        qadaListEl.innerHTML = `
+          <div class="p-4 rounded-xl bg-blue-950/30 border border-blue-500/25 text-center space-y-1">
+            <div class="text-sm font-black text-blue-300">ما شاء الله! لا توجد صلوات فائتة في ذمتك 🎉</div>
+            <div class="text-[11px] text-slate-300">حافظ على الصلوات الخمس في وقتها دائماً.</div>
+          </div>
+        `;
+      } else {
+        qadaListEl.innerHTML = missedList.map(m => `
+          <div class="p-2.5 rounded-xl bg-slate-950/95 border border-rose-500/45 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-black text-rose-300">🚨 قضاء صلاة ${m.prayerName}</div>
+              <div class="text-[10px] text-slate-300">${m.dateText}</div>
+            </div>
+            <button onclick="${m.source === 'table' ? `markTableQadaCompleted('${m.key}')` : `markManualQadaCompleted(${m.index})`}" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-[11px] font-bold shrink-0 shadow">
+              تم القضاء ✔
+            </button>
+          </div>
+        `).join('');
+      }
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function cycleWeeklyPrayerStatus(cellKey) {
+      const cur = weeklyPrayerStatus[cellKey] || '';
+      if (cur === '') {
+        weeklyPrayerStatus[cellKey] = 'done';
+        showToast('تقبل الله! تم تسجيل أداء الصلاة ✔');
+      } else if (cur === 'done') {
+        weeklyPrayerStatus[cellKey] = 'missed';
+        showToast('⚠️ تم ترحيل الصلاة إلى صندوق القضاء الإلزامي!');
+      } else {
+        delete weeklyPrayerStatus[cellKey];
+        showToast('تمت إعادة ضبط حالة الصلاة');
+      }
+      localStorage.setItem('itmo_weekly_prayer_status', JSON.stringify(weeklyPrayerStatus));
+      renderWeeklyPrayerTracker();
+    }
+
+    function markTableQadaCompleted(cellKey) {
+      weeklyPrayerStatus[cellKey] = 'done';
+      localStorage.setItem('itmo_weekly_prayer_status', JSON.stringify(weeklyPrayerStatus));
+      renderWeeklyPrayerTracker();
+      showToast('الحمد لله! تم قضاء الصلاة وإسقاطها من صندوق القضاء الإلزامي ✔');
+    }
+
+    function openAddManualQadaPrompt() {
+      const bar = document.getElementById('manual-qada-bar');
+      if (bar) bar.classList.remove('hidden');
+    }
+
+    function addManualQadaItem() {
+      const sel = document.getElementById('manual-qada-prayer-select');
+      const note = document.getElementById('manual-qada-note-input');
+      if (!sel) return;
+      manualQadaItems.push({
+        prayerName: sel.value,
+        note: (note && note.value.trim()) ? note.value.trim() : 'قضاء صلاة فائتة'
+      });
+      if (note) note.value = '';
+      document.getElementById('manual-qada-bar').classList.add('hidden');
+      localStorage.setItem('itmo_manual_qada_items', JSON.stringify(manualQadaItems));
+      renderWeeklyPrayerTracker();
+      showToast('تمت إضافة الصلاة إلى صندوق القضاء الإلزامي');
+    }
+
+    function markManualQadaCompleted(idx) {
+      manualQadaItems.splice(idx, 1);
+      localStorage.setItem('itmo_manual_qada_items', JSON.stringify(manualQadaItems));
+      renderWeeklyPrayerTracker();
+      showToast('تقبل الله قضاءك! تم إسقاط الصلاة من القائمة ✔');
     }
 
     const dailySunnahList = [
@@ -1700,6 +1777,7 @@
     window.onload = function() {
       renderMonthlyCalendar();
       renderDailyPrayerCards();
+      renderWeeklyPrayerTracker();
       renderQiyamCard();
       renderPEPointsCard();
       renderLeetCodeTracker();
@@ -1711,60 +1789,7 @@
       setInterval(updateLiveSystemClock, 1000);
       if (typeof lucide !== 'undefined') lucide.createIcons();
     };
-
-    function getSelectedDayPrayer() {
-      const selDay = selectedDateObj.getDate();
-      const selMonth = selectedDateObj.getMonth();
-      const selYear = selectedDateObj.getFullYear();
-      return prayersDatabase.find(p => p.day === selDay && p.month === selMonth && (!p.year || p.year === selYear))
-        || prayersDatabase.find(p => p.day === selDay && p.month === selMonth)
-        || prayersDatabase.find(p => p.day === 1 && p.month === 11);
-    }
-
-    function renderDailyPrayerCards() {
-      const grid = document.getElementById('daily-prayer-cards-grid');
-      const label = document.getElementById('daily-prayers-date-label');
-      if (!grid) return;
-
-      const dayPrayer = getSelectedDayPrayer();
-      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-      if (label) label.textContent = selectedDateObj.toLocaleDateString('ar-EG', options);
-
-      const cards = [
-        { name: 'الفجر', time: dayPrayer.fajr, sub: `ينتهي بالشروق ${dayPrayer.shuruq}`, textClass: 'text-blue-400', icon: 'sunrise' },
-        { name: 'بداية الشروق', time: dayPrayer.shuruq, sub: 'نهاية وقت صلاة الفجر', textClass: 'text-rose-300', icon: 'sun' },
-        { name: 'الظهر', time: dayPrayer.dhuhr, sub: 'من الجدول الأبيض', textClass: 'text-sky-400', icon: 'sun-medium' },
-        { name: 'العصر', time: dayPrayer.asr, sub: 'معتمد من الجدول الأزرق', textClass: 'text-indigo-300', icon: 'cloud-sun' },
-        { name: 'المغرب', time: dayPrayer.maghrib, sub: 'وقت الإفطار والأذكار', textClass: 'text-rose-400', icon: 'sunset' },
-        { name: 'العشاء', time: dayPrayer.isha, sub: 'ختام الصلوات المفروضة', textClass: 'text-blue-300', icon: 'moon' }
-      ];
-
-      grid.innerHTML = cards.map(c => `
-        <div class="prayer-pill rounded-2xl p-3.5 text-center space-y-1.5 relative overflow-hidden">
-          <div class="flex items-center justify-center gap-1.5 ${c.textClass} text-xs font-bold">
-            <i data-lucide="${c.icon}" class="w-3.5 h-3.5"></i>
-            <span>${c.name}</span>
-          </div>
-          <div class="font-mono text-2xl font-black text-white tracking-wide">${c.time}</div>
-          <div class="text-[10px] text-slate-400 leading-tight">${c.sub}</div>
-        </div>
-      `).join('');
-
-      if (typeof lucide !== 'undefined') lucide.createIcons();
-    }
-
-    function changeMonth(dir) {
-      currentMonth += dir;
-      if (currentMonth > 11) {
-        currentMonth = 0;
-        currentYear++;
-      } else if (currentMonth < 0) {
-        currentMonth = 11;
-        currentYear--;
-      }
-      renderMonthlyCalendar();
-    }
-
+// ... existing code ... -->
     function jumpToToday() {
       const now = new Date();
       selectedDateObj = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1775,6 +1800,7 @@
       currentYear = selectedDateObj.getFullYear();
       renderMonthlyCalendar();
       renderDailyPrayerCards();
+      renderWeeklyPrayerTracker();
       renderQiyamCard();
       renderLeetCodeTracker();
       renderDailyHabitsStrip();
@@ -1783,76 +1809,34 @@
       renderSchedule();
     }
 
-    function selectDate(year, month, day) {
-      selectedDateObj = new Date(year, month, day);
-      renderMonthlyCalendar();
-      renderDailyPrayerCards();
-      renderQiyamCard();
-      renderLeetCodeTracker();
-      renderDailyHabitsStrip();
-      renderSunnahRawatibTracker();
-      renderRussianAndHijriCards();
-      renderSchedule();
-    }
-
-    function renderMonthlyCalendar() {
-      const titleEl = document.getElementById('monthly-calendar-title');
-      const gridEl = document.getElementById('monthly-calendar-grid');
-      if (!titleEl || !gridEl) return;
-
-      const monthNames = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
-      titleEl.textContent = `${monthNames[currentMonth]} ${currentYear}`;
-
-      const firstDayIndex = new Date(currentYear, currentMonth, 1).getDay();
-      let startDay = firstDayIndex - 1;
-      if (startDay < 0) startDay = 6;
-
-      const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
-
-      let html = '';
-      for (let i = 0; i < startDay; i++) {
-        html += `<div class="p-1 rounded-xl bg-slate-900/20 opacity-20"></div>`;
-      }
-
-      for (let d = 1; d <= totalDays; d++) {
-        const dateObj = new Date(currentYear, currentMonth, d);
-        const parity = getWeekParity(dateObj);
-        const hDayInfo = getHijriInfo(dateObj);
-        const isSelected = (d === selectedDateObj.getDate() && currentMonth === selectedDateObj.getMonth() && currentYear === selectedDateObj.getFullYear());
-
-        html += `
-          <button onclick="selectDate(${currentYear}, ${currentMonth}, ${d})" class="p-1.5 rounded-xl border text-center transition flex flex-col items-center justify-between gap-0.5 ${isSelected ? 'bg-gradient-to-br from-blue-600 to-rose-600 border-rose-400 text-white font-black shadow-lg shadow-rose-600/30' : (hDayInfo.isFastingRecommended ? 'bg-rose-950/35 border-rose-500/40 text-slate-200 hover:bg-slate-900' : 'bg-slate-950/80 border-blue-500/15 text-slate-300 hover:border-rose-500/40 hover:bg-slate-900')}">
-            <div class="flex items-center justify-between w-full px-0.5">
-              <span class="text-xs font-mono">${d}</span>
-              <span class="text-[9px] font-mono ${isSelected ? 'text-blue-100' : 'text-blue-400'}">${hDayInfo.day}هـ</span>
-            </div>
-            <span class="text-[8px] px-1 rounded ${isSelected ? 'bg-black/30 text-white' : (hDayInfo.isFastingRecommended ? 'bg-rose-500/30 text-rose-200 font-bold' : (parity === 'even' ? 'bg-rose-500/20 text-rose-200' : 'bg-blue-500/20 text-blue-200'))}">${hDayInfo.isFastingRecommended ? 'صيام 🌙' : (parity === 'even' ? 'زوجي' : 'فردي')}</span>
-          </button>
-        `;
-      }
-      gridEl.innerHTML = html;
-      if (typeof lucide !== 'undefined') lucide.createIcons();
-    }
-
-    function toggleLectureCancellation(itemId) {
-      cancelledLectures[itemId] = !cancelledLectures[itemId];
-      localStorage.setItem('itmo_cancelled_lectures', JSON.stringify(cancelledLectures));
-      renderSchedule();
-      showToast('تم تحديث حالة المحاضرة ✔');
+    // =========================================================================
+    // 7. دوال نافذة جدول الشهر الكامل وأذكار الصباح والمساء والتقويم والساعة الحية
+    // =========================================================================
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const msgEl = document.getElementById('toast-message');
+      if (!box || !msgEl) return;
+      msgEl.textContent = msg;
+      box.classList.remove('-translate-y-20', 'opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('-translate-y-20', 'opacity-0');
+      }, 3200);
     }
 
     function openPrayerModal() {
       const modal = document.getElementById('prayer-modal');
       const tbody = document.getElementById('full-prayer-table-body');
       if (!modal || !tbody) return;
-      const monthNames = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
-      let html = '';
-      prayersDatabase.forEach(p => {
-        const yr = p.year || 2026;
-        const isSelected = (p.day === selectedDateObj.getDate() && p.month === selectedDateObj.getMonth() && yr === selectedDateObj.getFullYear());
-        html += `
-          <tr class="${isSelected ? 'bg-blue-600/25 font-bold text-white' : 'hover:bg-blue-950/30 text-slate-300'}">
-            <td class="p-2.5">${p.day} ${monthNames[p.month]} ${yr}</td>
+      const monthNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+      const filtered = prayersDatabase.filter(p => p.year === currentYear && p.month === currentMonth);
+      const list = filtered.length > 0 ? filtered : prayersDatabase;
+
+      tbody.innerHTML = list.map(p => {
+        const isSel = (p.year === selectedDateObj.getFullYear() && p.month === selectedDateObj.getMonth() && p.day === selectedDateObj.getDate());
+        return `
+          <tr class="${isSel ? 'bg-blue-600/25 font-bold' : 'hover:bg-slate-900/60'} transition">
+            <td class="p-2.5 text-white">${p.day} ${monthNames[p.month]} ${p.year}</td>
             <td class="p-2.5 text-blue-300">${p.fajr}</td>
             <td class="p-2.5 text-rose-300">${p.shuruq}</td>
             <td class="p-2.5 text-sky-300">${p.dhuhr}</td>
@@ -1861,10 +1845,11 @@
             <td class="p-2.5 text-blue-200">${p.isha}</td>
           </tr>
         `;
-      });
-      tbody.innerHTML = html;
+      }).join('');
+
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
     function closePrayerModal() {
@@ -1875,14 +1860,33 @@
       }
     }
 
-    function openPostPrayerModalForCurrentUpcoming() { openPostPrayerModalForPrayer('sabah'); }
-    function openPostPrayerModalForPrayer(prayerName) {
-      document.getElementById('post-prayer-modal').classList.remove('hidden');
-      document.getElementById('post-prayer-modal').classList.add('flex');
-      let tab = 'sabah';
-      if (['sabah', 'masaa', 'fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].includes(prayerName)) tab = prayerName;
-      switchPostPrayerTab(tab);
+    const postPrayerAthkarData = {
+      fajr: [
+        { title: 'الاستغفار والتهليل (3 مرات + 10 مرات)', text: 'أستغفر الله (ثلاثاً)، اللهم أنت السلام ومنك السلام تباركت يا ذا الجلال والإكرام. ثم: لا إله إلا الله وحده لا شريك له، له الملك وله الحمد يحيي ويميت وهو على كل شيء قدير (10 مرات بعد الفجر والمغرب).', fadl: 'من قال التهليل عشر مرات بعد الفجر والمغرب كُتبت له عشر حسنات ومُحيت عنه عشر سيئات وكان في حرز من الشيطان.' },
+        { title: 'التسبيح والتحميد والتكبير (33 مرة) + آية الكرسي', text: 'سبحان الله (33)، الحمد لله (33)، الله أكبر (33)، وتمام المائة: لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، ثم قراءة آية الكرسي.', fadl: 'غُفرت خطاياه وإن كانت مثل زبد البحر، ومن قرأ آية الكرسي دبر كل صلاة لم يمنعه من دخول الجنة إلا أن يموت.' }
+      ],
+      dhuhr: [
+        { title: 'أذكار دبر صلاة الظهر', text: 'أستغفر الله (ثلاثاً)، اللهم أنت السلام ومنك السلام تباركت يا ذا الجلال والإكرام. سبحان الله (33)، الحمد لله (33)، الله أكبر (33) + آية الكرسي + المعوذات.', fadl: 'جبر نقص الصلاة ومغفرة الذنوب وحفظ المسلم بين الصلاتين.' }
+      ],
+      asr: [
+        { title: 'أذكار دبر صلاة العصر', text: 'أستغفر الله (ثلاثاً)، اللهم أنت السلام ومنك السلام تباركت يا ذا الجلال والإكرام. سبحان الله (33)، الحمد لله (33)، الله أكبر (33) + آية الكرسي + المعوذات (ثم البدء بأذكار المساء).', fadl: 'صلاة العصر هي الصلاة الوسطى؛ المحافظة عليها وعلى أذكارها سبب للنجاة من النار.' }
+      ],
+      maghrib: [
+        { title: 'أذكار دبر صلاة المغرب + التهليل العشر', text: 'أستغفر الله (ثلاثاً)، اللهم أنت السلام ومنك السلام تباركت يا ذا الجلال والإكرام. لا إله إلا الله وحده لا شريك له، له الملك وله الحمد يحيي ويميت وهو على كل شيء قدير (10 مرات) + التسبيح (33) + آية الكرسي + المعوذات ثلاثاً.', fadl: 'تُكتب له بكل واحدة عشر حسنات وتُمحى عشر سيئات ويُحفظ من الشيطان حتى يصبح.' }
+      ],
+      isha: [
+        { title: 'أذكار دبر صلاة العشاء', text: 'أستغفر الله (ثلاثاً)، اللهم أنت السلام ومنك السلام تباركت يا ذا الجلال والإكرام. سبحان الله (33)، الحمد لله (33)، الله أكبر (33) + آية الكرسي + المعوذات.', fadl: 'ختام صلوات اليوم بالذكر والاستغفار قبل الوتر وأذكار النوم.' }
+      ]
+    };
+
+    function openPostPrayerModalForPrayer(tabKey = 'sabah') {
+      const modal = document.getElementById('post-prayer-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      switchPostPrayerTab(tabKey);
     }
+
     function closePostPrayerModal() {
       const modal = document.getElementById('post-prayer-modal');
       if (modal) {
@@ -1891,253 +1895,352 @@
       }
     }
 
-    let tasbeehCounters = { subhan: 0, hamd: 0, takbeer: 0 };
-    function switchPostPrayerTab(tab) {
-      ['sabah', 'masaa', 'fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(t => {
+    function switchPostPrayerTab(tabKey) {
+      const tabs = ['sabah', 'masaa', 'fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+      tabs.forEach(t => {
         const btn = document.getElementById(`tab-${t}`);
         if (btn) {
-          btn.className = (t === tab)
+          btn.className = (t === tabKey)
             ? 'px-3.5 py-1.5 rounded-xl font-bold transition shrink-0 bg-gradient-to-r from-blue-600 to-rose-600 text-white'
             : 'px-3.5 py-1.5 rounded-xl font-bold transition shrink-0 bg-slate-900 text-slate-300 hover:text-white';
         }
       });
+
       const container = document.getElementById('post-prayer-content-container');
       if (!container) return;
 
-      if (tab === 'sabah' || tab === 'masaa') {
-        const isSabah = tab === 'sabah';
-        const list = isSabah ? pdfSabahAthkar : pdfMasaaAthkar;
-        const prefix = isSabah ? 'sabah' : 'masaa';
-
-        let html = `
-          <div class="p-3.5 rounded-2xl ${isSabah ? 'bg-blue-950/40 border-blue-500/40' : 'bg-rose-950/35 border-rose-500/40'} border space-y-1">
-            <h4 class="font-bold ${isSabah ? 'text-blue-300' : 'text-rose-300'}">
-              ${isSabah ? '🌅 أذكار الصباح الكاملة (20 ذكراً — مطابقة لملف الصباح PDF)' : '🌇 أذكار المساء الكاملة (20 ذكراً — مطابقة لملف المساء PDF)'}
-            </h4>
-            <p class="text-[11px] text-slate-300">اضغط على زر العداد بجانب كل ذكر لتسجيل تكراره بسهولة.</p>
-          </div>
-        `;
-
-        list.forEach(item => {
-          const key = `${prefix}_${item.num}`;
+      if (tabKey === 'sabah' || tabKey === 'masaa') {
+        const list = tabKey === 'sabah' ? pdfSabahAthkar : pdfMasaaAthkar;
+        container.innerHTML = list.map(item => {
+          const key = `${tabKey}_${item.num}`;
           const cur = athkarClickCounts[key] || 0;
           const isDone = cur >= item.count;
-          html += `
-            <div id="thikr-card-${key}" class="p-4 rounded-2xl ${isDone ? 'border-blue-400 bg-blue-950/35' : 'bg-slate-900/90 border-blue-500/15'} border space-y-2.5 transition">
+          return `
+            <div id="thikr-card-${key}" onclick="incrementPdfThikr('${key}', ${item.count})" class="cursor-pointer p-4 rounded-2xl border transition space-y-2 ${isDone ? 'border-blue-400 bg-blue-950/35' : 'border-blue-500/15 bg-slate-900/90 hover:border-rose-400/45'}">
               <div class="flex items-center justify-between gap-2">
-                <span class="px-2.5 py-0.5 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/30 font-mono text-xs font-bold">#${item.num}</span>
-                <button onclick="incrementPdfThikr('${key}', ${item.count})" id="thikr-badge-${key}" class="px-3 py-1 rounded-xl bg-blue-600/25 hover:bg-blue-600/40 text-blue-200 border border-blue-400/30 text-xs font-mono font-bold transition">
+                <span class="text-xs font-black text-blue-300">الذكر #${item.num}</span>
+                <span id="thikr-badge-${key}" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/35">
                   ${isDone ? `مكتمل (${item.count}/${item.count}) ✔` : `العداد: ${cur} / ${item.count}`}
-                </button>
+                </span>
               </div>
-              <p class="text-slate-100 leading-relaxed text-xs sm:text-sm font-medium">«${item.text}»</p>
-              <div class="p-2.5 rounded-xl bg-blue-950/45 border border-blue-500/20 text-[11px] text-blue-200 leading-relaxed flex items-start gap-2">
-                <span class="text-rose-400 font-bold shrink-0">✨ الفضل والثواب:</span>
-                <span>${item.fadl}</span>
+              <p class="text-sm font-bold text-white leading-relaxed">${item.text}</p>
+              <div class="p-2.5 rounded-xl bg-slate-950/80 border border-blue-500/20 text-[11px] text-blue-200 leading-relaxed">
+                <strong class="text-rose-300">✨ فضل الذكر:</strong> ${item.fadl}
               </div>
             </div>
           `;
-        });
-
-        container.innerHTML = html;
-        return;
+        }).join('');
+      } else {
+        const items = postPrayerAthkarData[tabKey] || postPrayerAthkarData.dhuhr;
+        container.innerHTML = items.map(item => `
+          <div class="p-4 rounded-2xl border border-blue-500/25 bg-slate-900/90 space-y-2">
+            <h4 class="font-bold text-sm text-blue-300">${item.title}</h4>
+            <p class="text-sm text-white leading-relaxed">${item.text}</p>
+            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-rose-500/25 text-[11px] text-rose-200 leading-relaxed">
+              <strong>✨ الفضل:</strong> ${item.fadl}
+            </div>
+          </div>
+        `).join('');
       }
+    }
 
-      let html = `
-        <div class="p-3.5 rounded-2xl bg-slate-900 border border-blue-500/20 space-y-2">
-          <h4 class="font-bold text-blue-300">1. الاستغفار والتأمين (ثلاث مرات)</h4>
-          <p>«أَسْتَغْفِرُ اللهَ» (ثلاث مرات):</p>
-          <div class="flex gap-2">
-            <button onclick="this.classList.toggle('bg-blue-600'); this.classList.toggle('bg-slate-800');" class="px-3 py-1 rounded-xl bg-slate-800 text-white text-xs font-mono">1</button>
-            <button onclick="this.classList.toggle('bg-blue-600'); this.classList.toggle('bg-slate-800');" class="px-3 py-1 rounded-xl bg-slate-800 text-white text-xs font-mono">2</button>
-            <button onclick="this.classList.toggle('bg-blue-600'); this.classList.toggle('bg-slate-800');" class="px-3 py-1 rounded-xl bg-slate-800 text-white text-xs font-mono">3</button>
-          </div>
-          <p class="mt-2">«اللَّهُمَّ أَنْتَ السَّلاَمُ وَمِنْكَ السَّلاَمُ، تَبَارَكْتَ يَا ذَا الجَلاَلِ وَالإِكْرَامِ».</p>
-          <div class="p-2 rounded-xl bg-blue-950/40 border border-blue-500/20 text-[11px] text-blue-200">
-            <strong class="text-rose-300">✨ الفضل:</strong> يجبر ما قد يقع في الصلاة من سهو أو نقص في الخشوع، وهو أول ما كان يقوله النبي ﷺ إذا انصرف من صلاته (رواه مسلم).
-          </div>
-        </div>
+    function getSelectedDayPrayer() {
+      const y = selectedDateObj.getFullYear();
+      const m = selectedDateObj.getMonth();
+      const d = selectedDateObj.getDate();
+      return prayersDatabase.find(p => p.year === y && p.month === m && p.day === d)
+        || prayersDatabase.find(p => p.month === m && p.day === d)
+        || { year: y, month: m, day: d, fajr: '07:45', shuruq: '09:45', dhuhr: '13:20', asr: '14:25', maghrib: '15:58', isha: '17:55' };
+    }
 
-        <div class="p-3.5 rounded-2xl bg-slate-900 border border-blue-500/20 space-y-2">
-          <h4 class="font-bold text-blue-300">2. التهليل والثناء العام</h4>
-          <p>«لاَ إِلهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ المُلْكُ وَلَهُ الحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللهِ، لاَ إِلهَ إِلاَّ اللهُ، وَلاَ نَعْبُدُ إِلاَّ إِيَّاهُ، لَهُ النِّعْمَةُ وَلَهُ الفَضْلُ وَلَهُ الثَّنَاءُ الحَسَنُ، لاَ إِلهَ إِلاَّ اللهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الكَافِرُونَ».</p>
-          <p>«اللَّهُمَّ لاَ مَانِعَ لِمَا أَعْطَيْتَ، وَلاَ مُعْطِيَ لِمَا مَنَعْتَ، وَلاَ يَنْفَعُ ذَا الجَدِّ مِنْكَ الجَدُّ».</p>
-          <div class="p-2 rounded-xl bg-blue-950/40 border border-blue-500/20 text-[11px] text-blue-200">
-            <strong class="text-rose-300">✨ الفضل:</strong> إقرار بأن العطاء والمنع والتوفيق بيد الله وحده لا ينفع مع قضائه جاهٌ ولا مالٌ ولا جهدٌ إلا بتوفيقه.
-          </div>
-        </div>
-      `;
+    function getHijriInfo(dateObj) {
+      try {
+        const fmt = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' });
+        const numFmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric' });
+        const parts = numFmt.formatToParts(dateObj);
+        const hDay = parseInt(parts.find(p => p.type === 'day')?.value || '1', 10);
+        const hMonth = parseInt(parts.find(p => p.type === 'month')?.value || '1', 10);
+        const dow = dateObj.getDay();
+        const reasons = [];
+        if (dow === 1) reasons.push('صيام الإثنين');
+        if (dow === 4) reasons.push('صيام الخميس');
+        if ([13, 14, 15].includes(hDay)) reasons.push(`الأيام البيض (${hDay} هـ)`);
+        if (hMonth === 1 && (hDay === 9 || hDay === 10)) reasons.push(hDay === 10 ? 'يوم عاشوراء' : 'يوم تاسوعاء');
+        if (hMonth === 12 && hDay === 9) reasons.push('يوم عرفة');
+        return {
+          formatted: fmt.format(dateObj),
+          hDay,
+          hMonth,
+          isFastingRecommended: reasons.length > 0,
+          fastingReasons: reasons
+        };
+      } catch (e) {
+        const dow = dateObj.getDay();
+        const reasons = dow === 1 ? ['صيام الإثنين'] : (dow === 4 ? ['صيام الخميس'] : []);
+        return { formatted: 'التقويم الهجري', hDay: 1, hMonth: 7, isFastingRecommended: reasons.length > 0, fastingReasons: reasons };
+      }
+    }
 
-      if (tab === 'fajr' || tab === 'maghrib') {
-        html += `
-          <div class="p-3.5 rounded-2xl bg-rose-950/30 border border-rose-500/35 space-y-3">
-            <h4 class="font-bold text-rose-300">أذكار خاصة بصلاتي الفجر والمغرب</h4>
-            <div>
-              <p class="font-semibold text-xs mb-1">• التهليل (10 مرات)</p>
-              <div class="flex flex-wrap gap-1.5">
-                ${Array.from({length: 10}, (_, i) => `<button onclick="this.classList.toggle('bg-rose-600'); this.classList.toggle('bg-slate-800');" class="w-7 h-7 rounded-lg bg-slate-800 text-white text-xs font-mono">${i+1}</button>`).join('')}
-              </div>
-              <p class="text-[11px] text-rose-200/90 mt-1.5"><strong class="text-rose-300">✨ الفضل:</strong> كُتب له بكل واحدة عشر حسنات، ومُحيت عنه عشر سيئات، ورُفع عشر درجات، وكان في حرز من الشيطان حتى يمسي أو يصبح.</p>
-            </div>
-            <div>
-              <p class="font-semibold text-xs mb-1">• الاستعاذة من النار (7 مرات): «اللَّهُمَّ أَجِرْنِي مِنَ النَّارِ»</p>
-              <div class="flex flex-wrap gap-1.5">
-                ${Array.from({length: 7}, (_, i) => `<button onclick="this.classList.toggle('bg-rose-600'); this.classList.toggle('bg-slate-800');" class="w-7 h-7 rounded-lg bg-slate-800 text-white text-xs font-mono">${i+1}</button>`).join('')}
-              </div>
-              <p class="text-[11px] text-rose-200/90 mt-1.5"><strong class="text-rose-300">✨ الفضل:</strong> من قالها سبع مرات بعد الفجر أو المغرب قبل أن يتكلم فمات في يومه أو ليلته كُتب له جوارٌ وأمانٌ من النار.</p>
-            </div>
+    function getRussianDailyFocus(dateObj) {
+      const idx = dateObj.getDate() % 3;
+      if (idx === 1) {
+        return {
+          bookTitle: 'الكتاب الأول (الأساسيات والقواعد)',
+          taskDesc: 'مراجعة بطاقات Anki اليومية (30 كلمة) + دراسة وفهم درس جديد ومراجعة درس سابق من كتاب اللغة الروسية الأول.'
+        };
+      } else if (idx === 2) {
+        return {
+          bookTitle: 'الكتاب الثاني (التراكيب والمحادثة)',
+          taskDesc: 'مراجعة بطاقات Anki اليومية (30 كلمة) + دراسة وفهم درس جديد ومراجعة درس سابق من كتاب اللغة الروسية الثاني.'
+        };
+      } else {
+        return {
+          bookTitle: 'الكتاب الثالث (النصوص المتقدمة)',
+          taskDesc: 'مراجعة بطاقات Anki اليومية (30 كلمة) + دراسة وفهم درس جديد ومراجعة درس سابق من كتاب اللغة الروسية الثالث.'
+        };
+      }
+    }
+
+    function renderRussianAndHijriCards() {
+      const rusGrid = document.getElementById('russian-books-tracker-grid');
+      const focusBadge = document.getElementById('russian-today-focus-badge');
+      const hijriBadge = document.getElementById('selected-hijri-badge');
+      const hijriBox = document.getElementById('hijri-fasting-advisor-box');
+
+      const rusFocus = getRussianDailyFocus(selectedDateObj);
+      if (focusBadge) focusBadge.textContent = `تركيز اليوم: ${rusFocus.bookTitle}`;
+
+      if (rusGrid) {
+        const dateKey = `${selectedDateObj.getFullYear()}-${selectedDateObj.getMonth()}-${selectedDateObj.getDate()}`;
+        const ankiDone = !!(dailyHabitsState[dateKey] && dailyHabitsState[dateKey].russian_daily);
+        rusGrid.innerHTML = `
+          <div onclick="toggleDailyHabit('russian_daily')" class="cursor-pointer p-3.5 rounded-2xl border transition flex flex-col justify-between gap-2 ${ankiDone ? 'bg-blue-600/30 border-blue-400 text-white' : 'bg-slate-950/85 border-blue-500/25 text-slate-300 hover:border-rose-400'}">
+            <div class="font-black text-blue-300">🗂️ بطاقات Anki اليومية</div>
+            <div class="text-[11px] text-slate-300">مراجعة المتراكم + 25 كلمة جديدة</div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg text-center ${ankiDone ? 'bg-blue-500 text-white' : 'bg-slate-900 text-rose-300'}">${ankiDone ? 'تمت المراجعة ✔' : 'اضغط للتأكيد'}</span>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-950/85 border border-blue-500/25 flex flex-col justify-between gap-2">
+            <div class="font-black text-sky-300">📘 كتاب الروسية (1)</div>
+            <div class="text-[11px] text-slate-300">الدروس المنجزة والمراجعة: <strong class="text-white font-mono">${russianProgressState.book1Lessons || 0}</strong></div>
+            <button onclick="incrementRussianBook('book1Lessons')" class="py-1 px-2.5 rounded-lg bg-blue-600/30 hover:bg-blue-600/50 text-blue-200 font-bold text-[11px]">+ درس / مراجعة</button>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-950/85 border border-indigo-500/25 flex flex-col justify-between gap-2">
+            <div class="font-black text-indigo-300">📗 كتاب الروسية (2)</div>
+            <div class="text-[11px] text-slate-300">الدروس المنجزة والمراجعة: <strong class="text-white font-mono">${russianProgressState.book2Lessons || 0}</strong></div>
+            <button onclick="incrementRussianBook('book2Lessons')" class="py-1 px-2.5 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 font-bold text-[11px]">+ درس / مراجعة</button>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-950/85 border border-rose-500/25 flex flex-col justify-between gap-2">
+            <div class="font-black text-rose-300">📕 كتاب الروسية (3)</div>
+            <div class="text-[11px] text-slate-300">الدروس المنجزة والمراجعة: <strong class="text-white font-mono">${russianProgressState.book3Lessons || 0}</strong></div>
+            <button onclick="incrementRussianBook('book3Lessons')" class="py-1 px-2.5 rounded-lg bg-rose-600/30 hover:bg-rose-600/50 text-rose-200 font-bold text-[11px]">+ درس / مراجعة</button>
           </div>
         `;
       }
 
-      html += `
-        <div class="p-3.5 rounded-2xl bg-slate-900 border border-blue-500/20 space-y-3">
-          <h4 class="font-bold text-blue-300">3. التسبيح والتحميد والتكبير (33 لكلٍ منها) + آية الكرسي</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-            <div class="p-2.5 rounded-xl bg-slate-950 border border-blue-500/20 space-y-1 text-center">
-              <span class="text-blue-300 font-bold">سُبْحَانَ اللهِ (33)</span>
-              <div class="text-lg font-mono font-black text-white" id="count-subhan">0</div>
-              <button onclick="incrementTasbeeh('subhan')" class="w-full py-1 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold">تسبيحة +1</button>
-            </div>
-            <div class="p-2.5 rounded-xl bg-slate-950 border border-indigo-500/20 space-y-1 text-center">
-              <span class="text-indigo-300 font-bold">الحَمْدُ للَّهِ (33)</span>
-              <div class="text-lg font-mono font-black text-white" id="count-hamd">0</div>
-              <button onclick="incrementTasbeeh('hamd')" class="w-full py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-bold">تحميدة +1</button>
-            </div>
-            <div class="p-2.5 rounded-xl bg-slate-950 border border-rose-500/20 space-y-1 text-center">
-              <span class="text-rose-300 font-bold">اللهُ أَكْبَرُ (33)</span>
-              <div class="text-lg font-mono font-black text-white" id="count-takbeer">0</div>
-              <button onclick="incrementTasbeeh('takbeer')" class="w-full py-1 rounded bg-rose-600 hover:bg-rose-500 text-white font-bold">تكبيرة +1</button>
-            </div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-blue-950/40 border border-blue-500/20 text-[11px] text-blue-200 leading-relaxed">
-            <strong class="text-rose-300">✨ الفضل:</strong> من سبّح الله دبر كل صلاة ثلاثاً وثلاثين وحمده ثلاثاً وثلاثين وكبّره ثلاثاً وثلاثين وختم المائة بـ «لا إله إلا الله وحده لا شريك له...» غُفرت خطاياه وإن كانت مثل زبد البحر (رواه مسلم)، ومن قرأ <strong>آية الكرسي</strong> دبر كل صلاة لم يمنعه من دخول الجنة إلا أن يموت.
-          </div>
-        </div>
-      `;
-      container.innerHTML = html;
-    }
-
-    function incrementTasbeeh(type) {
-      if (tasbeehCounters[type] < 33) {
-        tasbeehCounters[type]++;
-        const el = document.getElementById(`count-${type}`);
-        if (el) el.textContent = tasbeehCounters[type];
+      const hInfo = getHijriInfo(selectedDateObj);
+      if (hijriBadge) hijriBadge.textContent = hInfo.formatted;
+      if (hijriBox) {
+        if (hInfo.isFastingRecommended) {
+          hijriBox.innerHTML = `<span class="text-rose-300 font-black">🌟 يوم صيام مستحب: ${hInfo.fastingReasons.join(' + ')}!</span><br>تذكّر السحور قبل الفجر (${getSelectedDayPrayer().fajr}) واحتساب أجر صيام التطوع.`;
+        } else {
+          hijriBox.innerHTML = `اليوم الموافق <strong class="text-blue-300">${hInfo.formatted}</strong>.<br>يقوم النظام تلقائياً بتنبيهك عند دخول أيام الإثنين والخميس والأيام البيض (13، 14، 15 هـ).`;
+        }
       }
     }
 
-    function showToast(msg) {
-      const box = document.getElementById('toast-box');
-      document.getElementById('toast-message').textContent = msg;
-      box.classList.remove('-translate-y-20', 'opacity-0');
-      setTimeout(() => box.classList.add('-translate-y-20', 'opacity-0'), 3500);
+    function renderDailyPrayerCards() {
+      const grid = document.getElementById('daily-prayer-cards-grid');
+      const label = document.getElementById('daily-prayers-date-label');
+      if (!grid) return;
+
+      const p = getSelectedDayPrayer();
+      if (label) {
+        label.textContent = selectedDateObj.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      }
+
+      const items = [
+        { name: 'الفجر', time: p.fajr, sub: `حتى الشروق ${p.shuruq}`, accent: 'text-blue-300' },
+        { name: 'بداية الشروق', time: p.shuruq, sub: 'نهاية وقت الفجر', accent: 'text-rose-300' },
+        { name: 'الظهر', time: p.dhuhr, sub: 'تنبيه تدارك -20 د', accent: 'text-sky-300' },
+        { name: 'العصر (الأزرق)', time: p.asr, sub: 'بداية أذكار المساء', accent: 'text-indigo-300' },
+        { name: 'المغرب', time: p.maghrib, sub: 'وقت الإفطار', accent: 'text-rose-400' },
+        { name: 'العشاء', time: p.isha, sub: 'السنن والوتر', accent: 'text-blue-200' }
+      ];
+
+      grid.innerHTML = items.map(it => `
+        <div class="prayer-pill p-3.5 rounded-2xl text-center space-y-1">
+          <div class="text-xs font-bold text-slate-300">${it.name}</div>
+          <div class="font-mono text-xl font-black ${it.accent}">${it.time}</div>
+          <div class="text-[10px] text-slate-400">${it.sub}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderMonthlyCalendar() {
+      const grid = document.getElementById('monthly-calendar-grid');
+      const title = document.getElementById('monthly-calendar-title');
+      if (!grid) return;
+
+      const monthNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+      if (title) title.textContent = `${monthNames[currentMonth]} ${currentYear}`;
+
+      const firstDay = new Date(currentYear, currentMonth, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+      let cells = '';
+      for (let i = 0; i < startOffset; i++) {
+        cells += `<div class="p-2"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dObj = new Date(currentYear, currentMonth, d);
+        const isSel = (d === selectedDateObj.getDate() && currentMonth === selectedDateObj.getMonth() && currentYear === selectedDateObj.getFullYear());
+        const parity = getWeekParity(dObj);
+        const hInfo = getHijriInfo(dObj);
+        const keyStr = `${currentYear}-${currentMonth + 1}-${d}`;
+        const hasExam = (exactUniversityLectures[keyStr] || []).some(x => x.type === 'exam');
+
+        cells += `
+          <button onclick="selectDate(${currentYear}, ${currentMonth}, ${d})" class="p-1.5 rounded-xl border text-center transition flex flex-col items-center justify-center relative ${isSel ? 'bg-gradient-to-br from-blue-600 to-rose-600 border-white text-white font-black shadow-lg' : 'bg-slate-950/80 border-blue-500/20 text-slate-200 hover:border-rose-400'}">
+            <span class="font-mono text-xs font-bold">${d}</span>
+            <span class="text-[9px] ${isSel ? 'text-blue-100' : 'text-slate-400'}">${hInfo.hDay}هـ</span>
+            <span class="w-1.5 h-1.5 rounded-full mt-0.5 ${hasExam ? 'bg-amber-400' : (parity === 'even' ? 'bg-rose-500' : 'bg-blue-500')}"></span>
+          </button>
+        `;
+      }
+      grid.innerHTML = cells;
+    }
+
+    function selectDate(year, month, day) {
+      selectedDateObj = new Date(year, month, day);
+      currentMonth = month;
+      currentYear = year;
+      renderMonthlyCalendar();
+      renderDailyPrayerCards();
+      renderWeeklyPrayerTracker();
+      renderQiyamCard();
+      renderLeetCodeTracker();
+      renderDailyHabitsStrip();
+      renderSunnahRawatibTracker();
+      renderRussianAndHijriCards();
+      renderSchedule();
+      updateLiveSystemClock();
+    }
+
+    function changeMonth(delta) {
+      currentMonth += delta;
+      if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+      } else if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+      }
+      renderMonthlyCalendar();
+    }
+
+    function toggleLectureCancellation(lecId) {
+      cancelledLectures[lecId] = !cancelledLectures[lecId];
+      localStorage.setItem('itmo_cancelled_lectures', JSON.stringify(cancelledLectures));
+      renderSchedule();
+      showToast(cancelledLectures[lecId] ? 'تم تعليم المحاضرة كملغاة ❌' : 'تمت استعادة المحاضرة ✔');
     }
 
     function updateLiveSystemClock() {
       const now = new Date();
-      const currentDayNum = now.getDate();
-      const currentMonthNum = now.getMonth();
-      const currentYearNum = now.getFullYear();
-      const liveHijri = getHijriInfo(now);
-      
-      document.getElementById('live-detailed-date-display').innerHTML = `📅 ${now.toLocaleDateString('ar-EG', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} • الساعة الآن: <span class="font-mono text-blue-300 font-bold">${now.toLocaleTimeString()}</span>`;
-      const hijriLiveEl = document.getElementById('live-hijri-date-display');
-      if (hijriLiveEl) {
-        hijriLiveEl.innerHTML = `🌙 التاريخ الهجري: <strong>${liveHijri.formatted}</strong> ${liveHijri.isFastingRecommended ? `• <span class="text-rose-300">✨ ${liveHijri.fastingReasons.join(' + ')}</span>` : ''}`;
+      const dateDisplay = document.getElementById('live-detailed-date-display');
+      const hijriDisplay = document.getElementById('live-hijri-date-display');
+      const nextNameEl = document.getElementById('next-prayer-name');
+      const nextTimeEl = document.getElementById('next-prayer-exact-time');
+      const warnTimeEl = document.getElementById('next-prayer-warning-time');
+      const countdownEl = document.getElementById('prayer-countdown-timer');
+
+      if (dateDisplay) {
+        dateDisplay.textContent = `📅 ${now.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} • ⏰ ${now.toLocaleTimeString('en-GB')}`;
+      }
+      const hInfo = getHijriInfo(now);
+      if (hijriDisplay) {
+        hijriDisplay.textContent = `🌙 التاريخ الهجري: ${hInfo.formatted}${hInfo.isFastingRecommended ? ` (${hInfo.fastingReasons.join(' + ')})` : ''}`;
       }
 
-      let todayPrayerData = prayersDatabase.find(p => p.day === currentDayNum && p.month === currentMonthNum && (!p.year || p.year === currentYearNum))
-        || prayersDatabase.find(p => p.day === currentDayNum && p.month === currentMonthNum)
-        || prayersDatabase.find(p => p.day === 1 && p.month === 11);
+      const todayPrayer = prayersDatabase.find(p => p.year === now.getFullYear() && p.month === now.getMonth() && p.day === now.getDate())
+        || getSelectedDayPrayer();
 
-      const timeToMinutes = (tStr) => {
-        const [h, m] = tStr.split(':').map(Number);
-        return h * 60 + m;
-      };
-
-      const minutesToTimeStr = (totalMins) => {
-        let m = ((totalMins % (24 * 60)) + (24 * 60)) % (24 * 60);
-        const hh = Math.floor(m / 60).toString().padStart(2, '0');
-        const mm = (m % 60).toString().padStart(2, '0');
-        return `${hh}:${mm}`;
-      };
-
-      const nowMinutes = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
-      const currentH = now.getHours().toString().padStart(2, '0');
-      const currentM = now.getMinutes().toString().padStart(2, '0');
-      const currentTimeStr = `${currentH}:${currentM}`;
-
-      const obligatoryPrayers = [
-        { name: 'الفجر', prevName: 'الوتر / قيام الليل', key: 'fajr', time: todayPrayerData.fajr },
-        { name: 'الظهر', prevName: 'الضحى / الفجر', key: 'dhuhr', time: todayPrayerData.dhuhr },
-        { name: 'العصر', prevName: 'الظهر', key: 'asr', time: todayPrayerData.asr },
-        { name: 'المغرب', prevName: 'العصر', key: 'maghrib', time: todayPrayerData.maghrib },
-        { name: 'العشاء', prevName: 'المغرب', key: 'isha', time: todayPrayerData.isha }
+      const prayerList = [
+        { key: 'fajr', name: 'صلاة الفجر', time: todayPrayer.fajr },
+        { key: 'dhuhr', name: 'صلاة الظهر', time: todayPrayer.dhuhr },
+        { key: 'asr', name: 'صلاة العصر', time: todayPrayer.asr },
+        { key: 'maghrib', name: 'صلاة المغرب', time: todayPrayer.maghrib },
+        { key: 'isha', name: 'صلاة العشاء', time: todayPrayer.isha }
       ];
 
-      const todayDateKey = `${currentYearNum}_${currentMonthNum}_${currentDayNum}`;
-      obligatoryPrayers.forEach(pr => {
-        // 1. منبه دخول وقت الصلاة الفعلي
-        const fullKey = `${todayDateKey}_${pr.key}_${pr.time}`;
-        if (currentTimeStr === pr.time && !triggeredPrayers[fullKey] && !isAlarmActive) {
-          triggerPrayerAlarm(pr.name, fullKey, 'prayer');
-        }
+      let targetPrayer = null;
+      let targetDate = null;
 
-        // 2. تنبيه التدارك قبل الصلاة القادمة بثلث ساعة (20 دقيقة)
-        const preWarnTime = minutesToTimeStr(timeToMinutes(pr.time) - 20);
-        const preWarnKey = `${todayDateKey}_pre20_${pr.key}_${preWarnTime}`;
-        if (currentTimeStr === preWarnTime && !triggeredPrayers[preWarnKey] && !isAlarmActive) {
-          triggerPrayerAlarm(`باقي 20 دقيقة على ${pr.name} (تدارك ${pr.prevName})`, preWarnKey, 'pre_prayer');
-        }
-      });
-
-      // تذكير صيام الاثنين والخميس (سحور قبل الفجر بـ 40 دقيقة)
-      // تذكير الصيام المستحب (الإثنين والخميس + الأيام البيض 13-14-15 هـ + عاشوراء وعرفة) قبل الفجر بـ 40 دقيقة
-      if (liveHijri.isFastingRecommended) {
-        const suhoorTime = minutesToTimeStr(timeToMinutes(todayPrayerData.fajr) - 40);
-        const suhoorKey = `${todayDateKey}_suhoor_${suhoorTime}`;
-        if (currentTimeStr === suhoorTime && !triggeredPrayers[suhoorKey] && !isAlarmActive) {
-          triggerPrayerAlarm(`سحور صيام (${liveHijri.fastingReasons.join(' + ')})`, suhoorKey, 'qiyam');
-        }
-      }
-
-      // التحقق من موعد منبه قيام الليل اليومي
-      if (qiyamSettings.enabled) {
-        const qTimes = calculateQiyamTimes(todayPrayerData, todayPrayerData);
-        const qiyamKey = `${todayDateKey}_qiyam_${qTimes.alarmTimeStr}`;
-        if (currentTimeStr === qTimes.alarmTimeStr && !triggeredPrayers[qiyamKey] && !isAlarmActive) {
-          triggerPrayerAlarm('قيام الليل (الثلث الأخير)', qiyamKey, 'qiyam');
-        }
-      }
-
-      let nextPrayer = obligatoryPrayers[0];
-      let diffMinutes = timeToMinutes(nextPrayer.time) - nowMinutes;
-
-      for (let i = 0; i < obligatoryPrayers.length; i++) {
-        const pMins = timeToMinutes(obligatoryPrayers[i].time);
-        if (nowMinutes < pMins) {
-          nextPrayer = obligatoryPrayers[i];
-          diffMinutes = pMins - nowMinutes;
+      for (const pr of prayerList) {
+        const [h, m] = pr.time.split(':').map(Number);
+        const candidate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0);
+        if (candidate > now) {
+          targetPrayer = pr;
+          targetDate = candidate;
           break;
         }
       }
 
-      if (nowMinutes >= timeToMinutes(obligatoryPrayers[obligatoryPrayers.length - 1].time)) {
-        nextPrayer = obligatoryPrayers[0];
-        diffMinutes = (24 * 60 - nowMinutes) + timeToMinutes(nextPrayer.time);
+      if (!targetPrayer) {
+        const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        const tomPrayer = prayersDatabase.find(p => p.year === tomorrow.getFullYear() && p.month === tomorrow.getMonth() && p.day === tomorrow.getDate()) || todayPrayer;
+        const [h, m] = tomPrayer.fajr.split(':').map(Number);
+        targetPrayer = { key: 'fajr', name: 'صلاة الفجر (غداً)', time: tomPrayer.fajr };
+        targetDate = new Date(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate(), h, m, 0);
       }
 
-      const totalSecs = Math.max(0, Math.floor(diffMinutes * 60));
-      const hrs = Math.floor(totalSecs / 3600);
-      const mins = Math.floor((totalSecs % 3600) / 60);
-      const secs = totalSecs % 60;
+      const diffMs = Math.max(0, targetDate - now);
+      const totalSecs = Math.floor(diffMs / 1000);
+      const hrs = Math.floor(totalSecs / 3600).toString().padStart(2, '0');
+      const mins = Math.floor((totalSecs % 3600) / 60).toString().padStart(2, '0');
+      const secs = (totalSecs % 60).toString().padStart(2, '0');
 
-      const warn20Str = minutesToTimeStr(timeToMinutes(nextPrayer.time) - 20);
-      document.getElementById('next-prayer-name').textContent = `صلاة ${nextPrayer.name}`;
-      document.getElementById('next-prayer-exact-time').textContent = nextPrayer.time;
-      const warnEl = document.getElementById('next-prayer-warning-time');
-      if (warnEl) warnEl.textContent = `🔔 تنبيه تدارك (${nextPrayer.prevName}) قبل الأذان بـ 20 د: ${warn20Str}`;
-      document.getElementById('prayer-countdown-timer').textContent = `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+      const warnDate = new Date(targetDate.getTime() - 20 * 60000);
+      const warnStr = `${warnDate.getHours().toString().padStart(2, '0')}:${warnDate.getMinutes().toString().padStart(2, '0')}`;
+
+      if (nextNameEl) nextNameEl.textContent = targetPrayer.name;
+      if (nextTimeEl) nextTimeEl.textContent = targetPrayer.time;
+      if (warnTimeEl) warnTimeEl.textContent = `🔔 تنبيه تدارك الصلاة السابقة: ${warnStr}`;
+      if (countdownEl) countdownEl.textContent = `${hrs}:${mins}:${secs}`;
+
+      // التحقق التلقائي من حلول وقت الأذان أو تنبيه (-20 دقيقة) أو منبه قيام الليل
+      const dateStamp = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+      const hmNow = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+
+      for (const pr of prayerList) {
+        if (pr.time === hmNow && now.getSeconds() === 0) {
+          const alarmKey = `adhan_${dateStamp}_${pr.key}`;
+          if (!triggeredPrayers[alarmKey]) {
+            triggerPrayerAlarm(pr.name, alarmKey, 'prayer');
+          }
+        }
+        const [ph, pm] = pr.time.split(':').map(Number);
+        const wDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), ph, pm - 20, 0);
+        const wHm = `${wDate.getHours().toString().padStart(2, '0')}:${wDate.getMinutes().toString().padStart(2, '0')}`;
+        if (wHm === hmNow && now.getSeconds() === 0) {
+          const warnKey = `pre_${dateStamp}_${pr.key}`;
+          if (!triggeredPrayers[warnKey]) {
+            triggerPrayerAlarm(`باقي 20 دقيقة على ${pr.name} — تدارك الصلاة السابقة!`, warnKey, 'pre_prayer');
+          }
+        }
+      }
+
+      if (qiyamSettings.enabled) {
+        const qTimes = calculateQiyamTimes(todayPrayer, todayPrayer);
+        if (qTimes.alarmTimeStr === hmNow && now.getSeconds() === 0) {
+          const qKey = `qiyam_${dateStamp}`;
+          if (!triggeredPrayers[qKey]) {
+            triggerPrayerAlarm('قيام الليل (الثلث الأخير من الليل)', qKey, 'qiyam');
+          }
+        }
+      }
     }
   </script>
 </body>
